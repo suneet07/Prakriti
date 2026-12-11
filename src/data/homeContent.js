@@ -173,12 +173,12 @@ export const FOOTER = {
       ],
     },
     {
-      // Contact details from the existing store's settings (Dec 2026).
+      // Contact column. The old phone (+91 85860 46249), its WhatsApp link and
+      // hello@lovesmaking.in were removed (they came from another site).
+      // Add Prakritik's own email / phone here once they are final.
       title: 'Contact',
       links: [
-        { label: 'hello@lovesmaking.in', href: 'mailto:hello@lovesmaking.in' },
-        { label: '+91 85860 46249', href: 'tel:+918586046249' },
-        { label: 'WhatsApp', href: 'https://wa.me/918586046249' },
+        { label: 'Contact us', href: '/contact' },
         { label: 'Laxmi Nagar, Delhi 110092', href: 'https://maps.google.com/?q=E-44/A+Jawahar+Park+Laxmi+Nagar+Delhi+110092' },
       ],
     },
