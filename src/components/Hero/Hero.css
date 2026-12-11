@@ -1,0 +1,281 @@
+/* =============================================================================
+   Hero (home banner), version 2: editorial collage
+   -----------------------------------------------------------------------------
+   Shape system (kept the same everywhere):
+     - photos: 20px corners (--radius), except the one round basket photo
+     - buttons, photo pills, badge: fully round
+   ============================================================================= */
+.hero {
+  position: relative;
+  padding-top: clamp(20px, 3vw, 44px);
+  padding-bottom: clamp(28px, 3.4vw, 56px);
+  overflow-x: clip; /* drifting headline lines never cause sideways scroll */
+}
+
+/* ---------------- Headline ---------------- */
+.hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 86%;                 /* slightly condensed: bigger type, same width */
+  font-variation-settings: 'opsz' 96; /* display cut of Bricolage */
+  font-size: clamp(46px, 6.7vw, 128px);
+  line-height: 1;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+
+.hero__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.2em;
+}
+/* Line 2 sits flush right: asymmetric, magazine-cover feel. */
+.hero__line--2 {
+  justify-content: flex-end;
+}
+
+/* Each word sits in a mask; the inner span slides up from below. */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.1em; /* room for descenders (y, g, p) inside the mask */
+  margin-bottom: -0.1em;
+}
+.word__inner {
+  display: inline-block;
+  will-change: transform;
+}
+/* "with": same family, light weight, full width, forest green. */
+.word--light .word__inner {
+  font-weight: 300;
+  font-stretch: 100%;
+  letter-spacing: -0.02em;
+  color: var(--forest);
+}
+
+/* Photo pills inside the headline. */
+.pill {
+  display: inline-block;
+  flex: none;
+  height: 0.78em;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--sage);
+}
+.pill img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------------- Lower area: copy + collage ---------------- */
+.hero__lower {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(24px, 3vw, 56px);
+  margin-top: clamp(28px, 3.2vw, 52px);
+}
+
+.hero__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: clamp(8px, 2vw, 32px);
+  max-width: 440px;
+}
+
+/* One small label above the intro (the only eyebrow in the hero). */
+.hero__eyebrow {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--forest);
+}
+.hero__eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1.5px;
+  background: currentColor;
+}
+
+.hero__intro {
+  margin: 0;
+  font-size: clamp(18px, 1.45vw, 22px);
+  line-height: 1.5;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* Buttons: colour "sweeps" up from the bottom on hover via a ::before layer. */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.4s var(--ease-out), border-color 0.4s, transform 0.2s;
+}
+.btn:active { transform: translateY(1px) scale(0.98); }
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transform: translateY(101%);
+  transition: transform 0.5s var(--ease-out);
+}
+.btn:hover::before { transform: translateY(0); }
+.btn:hover .arrow { transform: translateX(4px); }
+
+.btn--primary {
+  background: var(--forest);
+  color: #fff;
+}
+.btn--primary::before { background: var(--forest-deep); }
+
+.btn--ghost {
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+.btn--ghost::before { background: var(--ink); }
+.btn--ghost:hover { color: #fff; }
+
+.arrow {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  transition: transform 0.4s var(--ease-out);
+}
+
+/* ---------------- Collage ----------------
+   Every photo is absolutely placed in % of the collage box, so the
+   composition scales as one piece. Overlaps are deliberate. */
+.hero__collage {
+  position: relative;
+  height: clamp(340px, 27vw, 500px);
+}
+
+.shot {
+  position: absolute;
+  margin: 0;
+  will-change: transform;
+}
+.shot__frame {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--sage);
+}
+.shot__zoom {
+  width: 100%;
+  height: 100%;
+  transition: transform 1.2s var(--ease-out);
+}
+.shot:hover .shot__zoom { transform: scale(1.06); }
+.shot__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Tall weaver photo: the anchor of the collage. */
+.shot--weaver {
+  left: 0;
+  top: -6%;
+  width: 36%;
+  height: 106%;
+  z-index: 1;
+}
+/* Potter overlaps the weaver, with a white ring to separate them. */
+.shot--potter {
+  left: 31%;
+  top: 22%;
+  width: 29%;
+  height: 72%;
+  z-index: 2;
+}
+.shot--potter .shot__frame { border: 8px solid var(--paper); } /* border, not shadow: the clip-path reveal would cut a shadow off */
+
+/* Ikat weaver, landscape, top right. */
+.shot--ikat {
+  left: 64%;
+  top: -2%;
+  width: 36%;
+  height: 56%;
+  z-index: 1;
+}
+/* Round basket photo tucked under the ikat one. */
+.shot--baskets {
+  left: 70%;
+  top: 50%;
+  width: 21%;
+  aspect-ratio: 1;
+  z-index: 3;
+}
+.shot--baskets .shot__frame {
+  border-radius: 50%;
+  border: 8px solid var(--paper);
+}
+
+/* ---------------- Rotating badge position ----------------
+   (look + spin live in components/Hero/RotatingBadge.css) */
+.hero__collage .badge {
+  position: absolute;
+  left: 52%;
+  top: 2%;
+  z-index: 4;
+}
+
+/* =============================================================================
+   Responsive
+   ============================================================================= */
+
+/* Tablet: copy above, collage full width below. */
+@media (max-width: 900px) {
+  .hero__lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero__copy { max-width: 560px; padding-top: 0; }
+  .hero__collage { height: clamp(320px, 62vw, 520px); }
+}
+
+/* Phones: both headline lines left-aligned, bigger type, simpler collage. */
+@media (max-width: 640px) {
+  .hero__title { font-size: clamp(40px, 12.5vw, 64px); }
+  .hero__line--2 { justify-content: flex-start; }
+  .hero__collage { height: 96vw; }
+  .shot--weaver { left: 0; top: 0; width: 58%; height: 66%; }
+  .shot--potter { left: 44%; top: 30%; width: 56%; height: 56%; }
+  .shot--ikat { display: none; }
+  .shot--baskets { left: 6%; top: 64%; width: 34%; }
+  .hero__collage .badge { left: auto; right: 2%; top: 4%; width: 96px; height: 96px; }
+  .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* Respect reduced motion: stop the infinite CSS loops too. */
+@media (prefers-reduced-motion: reduce) {
+  .shot__zoom { transition: none; }
+}

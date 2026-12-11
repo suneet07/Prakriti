@@ -1,0 +1,30 @@
+/* Contact, FAQs and policy pages */
+.contact { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 90px); align-items: start; }
+.contact__ways { margin: 0; padding: 0; list-style: none; display: grid; gap: 22px; }
+.contact__ways li { display: grid; gap: 4px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.contact__ways span { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--forest); }
+.contact__ways a, .contact__ways p { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(18px, 1.5vw, 24px); }
+.contact__ways a:hover { color: var(--forest); text-decoration: underline; text-underline-offset: 4px; }
+.contact__form { display: grid; gap: 18px; }
+
+.faqs { display: grid; gap: clamp(32px, 4vw, 56px); max-width: 900px; }
+.faq { border-bottom: 1px solid var(--line); }
+.faq__q { width: 100%; display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; text-align: left; font-weight: 600; font-size: clamp(16px, 1.25vw, 19px); }
+.faq__q span { flex: none; font-size: 24px; line-height: 1; color: var(--forest); transition: transform 0.35s var(--ease-out); }
+.faq.is-open .faq__q span { transform: rotate(45deg); }
+.faq__a { overflow: hidden; }
+.faq__a p { margin: 0 0 20px; max-width: 70ch; color: var(--muted); line-height: 1.7; }
+
+.policy { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
+.policy__nav { position: sticky; top: calc(var(--nav-h) + 20px); display: grid; gap: 4px; }
+.policy__nav a { padding: 9px 14px; border-radius: 10px; font-weight: 600; color: var(--muted); }
+.policy__nav a:hover { background: var(--paper-soft); color: var(--ink); }
+.policy__nav a.is-on { background: var(--forest); color: #fff; }
+.policy .prose { max-width: 72ch; }
+.policy__updated { margin-top: 40px; font-size: 14px; color: var(--muted); }
+.policy__updated a { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .contact, .policy { grid-template-columns: minmax(0, 1fr); }
+  .policy__nav { position: static; display: flex; flex-wrap: wrap; }
+}

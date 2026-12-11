@@ -1,0 +1,43 @@
+/* =============================================================================
+   Create account page (/register)
+   Extends Login.css so spacing, type, and pill controls stay 100% consistent.
+   ============================================================================= */
+.register__sub {
+  margin-bottom: 22px;
+}
+
+.register__form {
+  gap: 18px;
+}
+
+.register__fields {
+  gap: 15px;
+}
+
+.register .field input {
+  height: 52px;
+}
+
+.register__pw {
+  padding-right: 84px !important;
+}
+
+.register__opt {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.register__hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.register__divider {
+  margin: 22px 0;
+}
+
+.story--register .story__title {
+  font-size: clamp(48px, 4.8vw, 90px);
+}

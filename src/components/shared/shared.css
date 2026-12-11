@@ -1,0 +1,111 @@
+/* =============================================================================
+   shared.css: styles for the shared motion pieces (motionKit.jsx) and the
+   type scale reused by every home section below the hero.
+   ============================================================================= */
+
+/* Section rhythm: compact vertical space (client prefers no big empty gaps). */
+.section {
+  position: relative;
+  padding-block: clamp(44px, 5vw, 88px);
+}
+
+/* Big section headings: same face as the hero, a step smaller. */
+.h-display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 86%;
+  font-variation-settings: 'opsz' 96;
+  font-size: clamp(40px, 5.4vw, 104px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+/* Lighter, forest-green word inside a heading (echoes "with" in the hero). */
+.h-display em,
+.h-light {
+  font-style: normal;
+  font-weight: 300;
+  font-stretch: 100%;
+  color: var(--forest);
+}
+
+/* ---------------- Numbered eyebrow ---------------- */
+.sec-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 clamp(22px, 2.4vw, 36px);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--forest);
+}
+.sec-label__n {
+  font-family: var(--font-display);
+  font-variation-settings: var(--opsz-small);
+  letter-spacing: 0.02em;
+}
+.sec-label__bar {
+  width: 36px;
+  height: 1.5px;
+  background: currentColor;
+}
+.sec-label--light { color: #cfe0c2; }
+
+/* ---------------- MaskWords ---------------- */
+.mask-words { display: block; }
+.mask-words__w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;   /* keep descenders inside the mask */
+  margin-bottom: -0.08em;
+  white-space: pre;
+}
+.mask-words__i {
+  display: inline-block;
+  transform-origin: 0 100%;
+  will-change: transform;
+}
+
+/* ---------------- WipeImage ---------------- */
+.wipe {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--sage);
+}
+/* Photo is taller than its frame (18% spare top and bottom) so the scroll
+   drift in WipeImage never shows an empty edge. Keep drift under ~30% of
+   the frame height. */
+.wipe img {
+  position: absolute;
+  left: 0;
+  top: -18%;
+  width: 100%;
+  height: 136%;
+  object-fit: cover;
+  transition: filter 0.6s var(--ease-out);
+}
+
+/* ---------------- Magnetic ---------------- */
+.magnetic { display: inline-block; will-change: transform; }
+
+/* Small pill tag (categories on cards, partner chips...). */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--forest);
+  background: var(--paper-soft);
+  border: 1px solid var(--line);
+}

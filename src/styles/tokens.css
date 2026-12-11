@@ -1,0 +1,54 @@
+/* =============================================================================
+   tokens.css: design tokens for the whole Prakritik client
+   -----------------------------------------------------------------------------
+   Every colour, font and spacing value lives here so the look can be tuned in
+   ONE place. Components only ever use var(--token), never raw hex codes.
+
+   Palette idea: white paper + the brand's deep forest green (taken from the
+   current site) + the brand maroon used only on the cart. Craft colours
+   (indigo, turmeric, clay) appear ONLY inside the product illustrations.
+   ============================================================================= */
+:root {
+  /* ---- Grounds ---- */
+  --paper: #ffffff;          /* main background: pure white */
+  --paper-soft: #f4f6ef;     /* very light green-tinted white for tiles */
+  --sage: #e3eadb;           /* pale sage, used behind illustrations */
+
+  /* ---- Brand greens ---- */
+  --forest: #1f3d2c;         /* primary brand green (matches current site) */
+  --forest-deep: #142a1e;    /* hover / pressed state of forest */
+  --moss: #6f8c5b;           /* softer green for small accents & icons */
+
+  /* ---- Text ---- */
+  --ink: #16211a;            /* headings and body text: green-black */
+  --muted: #5a665d;          /* secondary text */
+  --line: #dfe4d8;           /* hairline rules between grid cells */
+
+  /* ---- Accent ---- */
+  --maroon: #6e1f33;         /* brand maroon from the current cart button */
+
+  /* ---- Craft colours (illustrations only) ---- */
+  --indigo: #24345c;
+  --turmeric: #d8a23a;
+  --clay: #b5603f;
+  --ivory: #f3ecdc;
+  --cane: #c79a5b;
+
+  /* ---- Type ---- */
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Hanken Grotesk Variable', system-ui, sans-serif;
+  /* Display face: Bricolage Grotesque (weight 200-800, width 75-100%, optical
+     size 12-96). Even stroke weight, so it never thins out on Windows the way
+     the old Bodoni hairlines did. --opsz-small = its text cut for small sizes. */
+  --opsz-small: 'opsz' 14;
+  --font-sans: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* ---- Layout ---- */
+  --container: 1680px;                        /* max content width: near full-bleed on laptops */
+  --gutter: clamp(18px, 3.6vw, 64px);         /* side padding, fluid */
+  --nav-h: 76px;                              /* navbar height */
+  --radius: 20px;                             /* soft corners on tiles */
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* "expo-ish" ease used everywhere */
+}
+

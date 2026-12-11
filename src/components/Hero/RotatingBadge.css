@@ -1,0 +1,33 @@
+/* =============================================================================
+   RotatingBadge: round "made by women-led enterprises" seal.
+   Shared by the home hero and the login page (each page positions it).
+   ============================================================================= */
+.badge {
+  position: relative; /* pages may override with absolute */
+  width: 124px;
+  height: 124px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 12px 30px -18px rgb(20 42 30 / 0.45);
+}
+.badge__ring {
+  position: absolute;
+  inset: 6px;
+  animation: badge-spin 22s linear infinite;
+}
+.badge__ring text {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--forest);
+}
+.badge__core { width: 42px; height: 42px; }
+@keyframes badge-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .badge__ring { animation: none; }
+}

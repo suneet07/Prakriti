@@ -1,0 +1,70 @@
+﻿/* =============================================================================
+   global.css — resets + base element styles
+   ============================================================================= */
+@import './tokens.css';
+@import './store.css'; /* shared store-page pieces (forms, panels, buttons) */
+
+/* Lenis needs a few base rules (height:auto on html, etc.) to work correctly. */
+@import 'lenis/dist/lenis.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0; /* stops long words / flex children from blowing out layouts */
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip; /* no sideways scroll on phones, ever */
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Visible keyboard focus everywhere (accessibility). */
+:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Shared centred wrapper used by navbar and hero. */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Screen-reader-only text (for icon buttons). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+

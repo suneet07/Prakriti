@@ -1,0 +1,21 @@
+{
+  "name": "prakritik-server",
+  "version": "1.0.0",
+  "description": "Prakritik API (Express + MongoDB): Google sign-in and sessions",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch-path=./src --watch-path=./.env --watch-path=../src/data --watch-path=../src/lib src/index.js",
+    "start": "node src/index.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "google-auth-library": "^11.4.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.4"
+  }
+}

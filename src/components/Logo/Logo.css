@@ -1,0 +1,36 @@
+/* Logo placeholder styles. */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.logo__mark {
+  width: 38px;
+  height: 38px;
+}
+
+.logo__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+/* Wordmark in the display serif, small caps feel via uppercase + tracking. */
+.logo__name {
+  font-family: var(--font-display);
+  font-variation-settings: var(--opsz-small);
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--forest);
+}
+
+.logo__by {
+  margin-top: 4px;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}

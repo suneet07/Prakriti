@@ -1,0 +1,226 @@
+// components/Navbar/Navbar.jsx
+// -----------------------------------------------------------------------------
+// Top navigation.
+//  - Left: logo placeholder. Centre: nav links (Shop Products has a category
+//    dropdown). Right: search, account, My Cart (count badge).
+//  - Hides when scrolling DOWN, slides back when scrolling UP (uses Lenis).
+//  - Below 960px the links collapse into a full-screen menu (burger button).
+//  - Anchor links scroll smoothly through lenis.scrollTo().
+// -----------------------------------------------------------------------------
+import { useCallback, useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Logo from '../Logo/Logo.jsx';
+import { useLenis, useLenisScroll } from '../../hooks/useLenis.jsx';
+import { NAV_LINKS, CATEGORIES } from '../../data/heroContent.js';
+import { useCart } from '../../context/CartContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import './Navbar.css';
+
+export default function Navbar() {
+  // Live cart count (product cards call addItem in CartContext).
+  const { count: cartCount, openCart } = useCart();
+  // Signed-in user (null when signed out) + sign out, from AuthContext.
+  const { user, signOut } = useAuth();
+  const [acctOpen, setAcctOpen] = useState(false); // account menu open?
+  const lenis = useLenis();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [hidden, setHidden] = useState(false);     // slid up out of view?
+  const [scrolled, setScrolled] = useState(false); // past the top? (adds border)
+  const [menuOpen, setMenuOpen] = useState(false); // mobile menu open?
+
+  // Show/hide on scroll direction. useCallback keeps the subscription stable.
+  const onScroll = useCallback(({ scroll, direction }) => {
+    setScrolled(scroll > 8);
+    // Only hide after the first 120px so the nav is always there at the top.
+    setHidden(direction === 1 && scroll > 120);
+  }, []);
+  useLenisScroll(onScroll);
+
+  // Slide the navbar back in whenever something is added, so the cart badge
+  // bump is visible even while the visitor is scrolling down the products.
+  useEffect(() => { if (cartCount) setHidden(false); }, [cartCount]);
+
+  // Smooth-scroll to in-page anchors; falls back to normal jump without Lenis.
+  // On any page other than home (e.g. /login), go to the home page first:
+  // Home.jsx reads the #hash and scrolls to that section once it has loaded.
+  const go = (e, href) => {
+    // Page routes (/shop, /journal...) go through the router.
+    if (href.startsWith('/')) {
+      e.preventDefault();
+      setMenuOpen(false);
+      navigate(href);
+      return;
+    }
+    if (!href.startsWith('#')) return;
+    e.preventDefault();
+    setMenuOpen(false);
+    if (pathname !== '/') {
+      navigate(href === '#top' ? '/' : `/${href}`);
+      return;
+    }
+    const target = href === '#top' ? 0 : document.querySelector(href);
+    if (lenis) lenis.scrollTo(target ?? 0, { offset: -20 });
+    else if (target) target.scrollIntoView?.({ behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <header
+      className={`nav ${hidden && !menuOpen ? 'nav--hidden' : ''} ${scrolled ? 'nav--scrolled' : ''}`}
+    >
+      <div className="container nav__inner">
+        {/* On the home page the logo smooth-scrolls to the top; elsewhere it routes home. */}
+        <Logo onClick={(e) => pathname === '/' && go(e, '#top')} />
+
+        {/* ---------- Desktop links ---------- */}
+        <nav className="nav__links" aria-label="Main">
+          {NAV_LINKS.map((link) =>
+            link.hasMenu ? (
+              // Dropdown opens on hover AND keyboard focus (focus-within in CSS).
+              <div className="nav__item nav__item--menu" key={link.label}>
+                <a href={link.href} onClick={(e) => go(e, link.href)} aria-haspopup="true">
+                  {link.label}
+                  <svg viewBox="0 0 12 12" aria-hidden="true" className="nav__chev">
+                    <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                  </svg>
+                </a>
+                <div className="nav__dropdown" role="menu">
+                  {CATEGORIES.map((c) => (
+                    <a key={c.slug} href={`/shop?category=${c.slug}`} role="menuitem" onClick={(e) => go(e, `/shop?category=${c.slug}`)}>
+                      {c.name}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <a className="nav__item" key={link.label} href={link.href} onClick={(e) => go(e, link.href)}>
+                {link.label}
+              </a>
+            )
+          )}
+        </nav>
+
+        {/* ---------- Right-side actions ---------- */}
+        <div className="nav__actions">
+          {/* Search opens the shop page with the search box focused. */}
+          <button className="nav__icon" type="button" aria-label="Search products" onClick={() => navigate('/shop?focus=search')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+          {/* Account: signed out -> person icon linking to /login.
+              Signed in -> Google profile photo; click opens a small menu
+              with the name, email and Sign out. */}
+          {user ? (
+            <div className="nav__acct" onMouseLeave={() => setAcctOpen(false)}>
+              <button
+                type="button"
+                className="nav__icon nav__avatar"
+                aria-label={`Account: ${user.name || user.email}`}
+                aria-expanded={acctOpen}
+                onClick={() => setAcctOpen((v) => !v)}
+              >
+                {user.picture ? (
+                  <img src={user.picture} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                  <span>{(user.name || user.email).charAt(0).toUpperCase()}</span>
+                )}
+              </button>
+              <AnimatePresence>
+                {acctOpen && (
+                  <motion.div
+                    className="nav__acct-menu"
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <p className="nav__acct-name">{user.name}</p>
+                    <p className="nav__acct-email">{user.email}</p>
+                    <Link className="nav__acct-link" to="/account/orders" onClick={() => setAcctOpen(false)}>My orders</Link>
+                    <Link className="nav__acct-link" to="/track-order" onClick={() => setAcctOpen(false)}>Track an order</Link>
+                    <button type="button" className="nav__acct-out" onClick={() => { setAcctOpen(false); signOut(); }}>
+                      Sign out
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ) : (
+            <Link className={`nav__icon${pathname === '/login' ? ' nav__icon--active' : ''}`} to="/login" aria-label="Sign in">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                <path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </Link>
+          )}
+          {/* Cart pill keeps the brand maroon from the current site. */}
+          {/* Opens the slide-out cart (components/CartDrawer). */}
+          {/* Cart: one round bag icon; the count sits in a small badge (hidden at 0). */}
+          <button type="button" className="nav__cart" onClick={openCart} aria-label={`Open cart, ${cartCount} items`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+              <path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+            </svg>
+            {/* key={cartCount} re-mounts the badge so the CSS "bump" plays on every add */}
+            {cartCount > 0 && (
+              <span key={cartCount} className="nav__cart-count nav__cart-count--bump" aria-hidden="true">{cartCount > 99 ? '99+' : cartCount}</span>
+            )}
+          </button>
+
+          {/* Burger: only visible below 960px. */}
+          <button
+            className="nav__burger"
+            type="button"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span /><span />
+          </button>
+        </div>
+      </div>
+
+      {/* ---------- Mobile menu (animated in/out) ---------- */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            className="nav__sheet"
+            aria-label="Mobile"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {NAV_LINKS.map((link, i) => (
+              <motion.a
+                key={link.label}
+                href={link.href}
+                onClick={(e) => go(e, link.href)}
+                initial={{ y: 24, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.15 + i * 0.06, duration: 0.5 }}
+              >
+                {link.label}
+              </motion.a>
+            ))}
+            {/* Account row in the mobile menu (the avatar is hidden on small screens). */}
+            {user ? (
+              <button type="button" className="nav__sheet-acct" onClick={() => { setMenuOpen(false); signOut(); }}>
+                Sign out ({user.name || user.email})
+              </button>
+            ) : (
+              <Link className="nav__sheet-acct" to="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
+            )}
+            {user && <Link className="nav__sheet-acct" to="/account/orders" onClick={() => setMenuOpen(false)}>My orders</Link>}
+            <Link className="nav__sheet-acct" to="/track-order" onClick={() => setMenuOpen(false)}>Track an order</Link>
+            <p className="nav__sheet-cats">{CATEGORIES.map((c) => c.name).join('  ·  ')}</p>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}

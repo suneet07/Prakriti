@@ -1,0 +1,147 @@
+/* =============================================================================
+   Spotlight: pinned stage where one photo zooms from a small window to full
+   screen. The section height = how long the zoom lasts while scrolling.
+   ============================================================================= */
+.spot {
+  position: relative;
+  height: 170vh;              /* shorter scroll: the zoom is over quickly */
+}
+
+.spot__stage {
+  position: sticky;
+  top: 14vh;                  /* stage sits mid-screen while pinned */
+  height: 66vh;
+  height: 66svh;
+  overflow: hidden;
+}
+
+/* Big words beside the small frame (they slide off on scroll). */
+.spot__side {
+  position: absolute;
+  top: 50%;
+  margin: 0;
+  translate: 0 -50%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 86%;
+  font-variation-settings: 'opsz' 96;
+  font-size: clamp(34px, 4.4vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  z-index: 3;
+  white-space: nowrap;
+}
+.spot__side--l { right: 66%; }
+.spot__side--r { left: 66%; color: var(--forest); font-weight: 300; font-stretch: 100%; }
+
+/* Surrounding product photos (rest positions around the centre window). */
+.spot__around {
+  position: absolute;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--sage);
+  will-change: transform, opacity;
+}
+.spot__around img { width: 100%; height: 100%; object-fit: cover; }
+.spot__around--tl { left: 8%;  top: 9%;   width: 15vw; aspect-ratio: 4 / 3; }
+.spot__around--tr { right: 9%; top: 7%;   width: 11vw; aspect-ratio: 3 / 4; }
+.spot__around--bl { left: 13%; bottom: 7%; width: 11vw; aspect-ratio: 1; border-radius: 50%; }
+.spot__around--br { right: 6%; bottom: 10%; width: 16vw; aspect-ratio: 4 / 3; }
+
+/* Full-screen frame; clip-path (set in JS) makes it look like a small window. */
+.spot__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  will-change: clip-path;
+}
+.spot__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+/* Dark gradient at the bottom so white copy stays readable. */
+.spot__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(12 26 18 / 0) 30%, rgb(12 26 18 / 0.78) 100%);
+}
+
+/* Final copy, bottom-left. */
+.spot__copy-wrap {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 4;
+}
+.spot__copy {
+  padding-bottom: clamp(26px, 3.4vw, 52px);
+  padding-inline: calc(var(--gutter) + 3%);
+  color: #fff;
+}
+.spot__kicker {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d9e6cf;
+}
+.spot__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 86%;
+  font-variation-settings: 'opsz' 96;
+  font-size: clamp(40px, 5.6vw, 104px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+.spot__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: clamp(18px, 2vw, 30px);
+}
+.spot__body {
+  margin: 0;
+  max-width: 460px;
+  font-size: clamp(16px, 1.3vw, 20px);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.88);
+}
+
+/* White button variant used on photos / dark backgrounds. */
+.btn--light {
+  background: #fff;
+  color: var(--ink);
+}
+.btn--light::before { background: var(--turmeric); }
+
+/* Reduced-motion version: just a tall photo with the copy on it. */
+.spot--static {
+  height: 60vh;
+  margin-inline: 3%;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.spot--static .spot__copy-wrap,
+.spot--static .spot__copy { position: absolute; inset: auto 0 0 0; z-index: 2; }
+
+@media (max-width: 700px) {
+  .spot--static { height: auto; aspect-ratio: 4 / 5; max-height: 78svh; margin-inline: var(--gutter); border-radius: 22px; }
+  .spot__side { font-size: 11vw; top: 14%; translate: 0 0; }
+  .spot__side--l { right: auto; left: var(--gutter); }
+  .spot__side--r { left: auto; right: var(--gutter); top: auto; bottom: 14%; }
+  /* phones: two small photos in the free corners, the other two hidden */
+  .spot__around--tl { left: auto; right: 6%; top: 5%; width: 24vw; }
+  .spot__around--tr { display: none; }
+  .spot__around--bl { left: 6%; bottom: 5%; width: 22vw; }
+  .spot__around--br { display: none; }
+}

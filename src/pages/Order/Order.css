@@ -1,0 +1,53 @@
+/* =============================================================================
+   Order view (confirmation, track, my orders)
+   ============================================================================= */
+.oview { display: grid; gap: clamp(24px, 3vw, 40px); }
+.oview__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.oview__label { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--forest); }
+.oview__number { margin: 4px 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 3vw, 44px); letter-spacing: 0.02em; }
+.oview__date { margin: 0; color: var(--muted); font-size: 14px; }
+.oview__pay { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.oview__pay p { margin: 0; flex: 1 1 280px; }
+.oview__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.oview__side { display: grid; gap: 14px; }
+.oview__side p { margin: 0; line-height: 1.6; }
+.oview__side small { color: var(--muted); }
+.oview__totals { margin-top: 20px; }
+.oview .osum { max-height: none; }
+.oview .osum__name a:hover { text-decoration: underline; }
+
+/* Status steps */
+.osteps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.osteps li { position: relative; display: grid; justify-items: center; gap: 8px; font-size: 14px; color: var(--muted); text-align: center; }
+.osteps li::before { content: ''; position: absolute; top: 9px; left: -50%; right: 50%; height: 3px; background: var(--line); }
+.osteps li:first-child::before { display: none; }
+.osteps__dot { position: relative; z-index: 1; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); border: 3px solid var(--line); }
+.osteps li.is-done { color: var(--ink); font-weight: 600; }
+.osteps li.is-done .osteps__dot { background: var(--forest); border-color: var(--forest); }
+.osteps li.is-done::before { background: var(--forest); }
+
+.ohist { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14px; }
+.ohist li { display: grid; }
+
+/* Confirmation hero */
+.ohero { display: grid; justify-items: start; gap: 10px; margin-bottom: clamp(24px, 3vw, 44px); }
+.ohero__tick { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--forest); color: #fff; font-size: 30px; }
+
+/* Track + my orders */
+.track__form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; max-width: 860px; }
+.track__recent { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.track__recent a { margin-right: 10px; color: var(--forest); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.track__result { margin-top: clamp(32px, 4vw, 56px); }
+
+.olist { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.olist a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 18px; align-items: center; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; transition: border-color 0.25s, background 0.25s; }
+.olist a:hover { border-color: var(--forest); background: var(--paper-soft); }
+.olist__num { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.olist__meta { color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .oview__grid { grid-template-columns: minmax(0, 1fr); }
+  .track__form { grid-template-columns: minmax(0, 1fr); }
+  .olist a { grid-template-columns: minmax(0, 1fr) auto; }
+  .olist__meta { grid-column: 1 / -1; }
+}

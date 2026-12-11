@@ -1,0 +1,54 @@
+/* =============================================================================
+   Marquee: tilted forest-green band with the six categories.
+   Big bold Bricolage type, small round craft photos as separators.
+   ============================================================================= */
+.marquee {
+  position: relative;
+  z-index: 1;
+  background: var(--forest);
+  color: #f2f5ec;
+  overflow: hidden;
+  /* slight tilt, like a ribbon laid across the page; scale hides the corners */
+  transform: rotate(-1.6deg) scale(1.03);
+  transform-origin: center;
+  padding-block: clamp(16px, 1.8vw, 28px);
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.marquee__list {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marquee__list li {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.2vw, 40px);
+  padding-right: clamp(20px, 2.2vw, 40px);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-stretch: 90%;
+  font-variation-settings: 'opsz' 96;
+  font-size: clamp(32px, 4.6vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+/* Round photo between names, with a thin light ring. */
+.marquee__thumb {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgb(242 245 236 / 0.85);
+}

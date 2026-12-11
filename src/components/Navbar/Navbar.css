@@ -1,0 +1,292 @@
+/* =============================================================================
+   Navbar
+   ============================================================================= */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+  transition: transform 0.5s var(--ease-out), border-color 0.3s;
+}
+
+/* Slide up out of view when scrolling down. */
+.nav--hidden {
+  transform: translateY(-100%);
+}
+
+/* Hairline appears once the page has scrolled. */
+.nav--scrolled {
+  border-bottom-color: var(--line);
+}
+
+.nav__inner {
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* ---------- Desktop links ---------- */
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 36px);
+}
+
+.nav__item,
+.nav__item--menu > a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 10px 0;
+}
+
+/* Underline that draws in from the left on hover. */
+.nav__item::after,
+.nav__item--menu > a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 1px;
+  background: var(--forest);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out);
+}
+.nav__item:hover::after,
+.nav__item--menu:hover > a::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.nav__chev {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.3s;
+}
+
+/* ---------- Dropdown ---------- */
+.nav__item--menu {
+  position: relative;
+}
+
+.nav__dropdown {
+  position: absolute;
+  top: 100%;
+  left: -18px;
+  min-width: 250px;
+  padding: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -24px rgb(20 42 30 / 0.35);
+  display: grid;
+  /* hidden until hover / keyboard focus */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.35s var(--ease-out), visibility 0.25s;
+}
+.nav__item--menu:hover .nav__dropdown,
+.nav__item--menu:focus-within .nav__dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.nav__item--menu:hover .nav__chev {
+  transform: rotate(180deg);
+}
+
+.nav__dropdown a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.nav__dropdown a:hover {
+  background: var(--paper-soft);
+  color: var(--forest);
+}
+
+/* ---------- Actions ---------- */
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav__icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition: background 0.25s, border-color 0.25s;
+}
+.nav__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.nav__icon:hover {
+  background: var(--paper-soft);
+  border-color: var(--moss);
+}
+
+/* ---------- Signed-in account (avatar + small menu) ---------- */
+.nav__acct { position: relative; }
+.nav__avatar { overflow: hidden; padding: 0; background: var(--paper-soft); }
+.nav__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.nav__avatar span { font-weight: 700; color: var(--forest); }
+.nav__acct-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  min-width: 240px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 40px -18px rgb(20 42 30 / 0.3);
+  z-index: 10;
+}
+.nav__acct-menu::before {        /* invisible bridge so the menu stays open while moving the mouse down */
+  content: '';
+  position: absolute;
+  inset: -12px 0 auto 0;
+  height: 12px;
+}
+.nav__acct-name { margin: 0; font-weight: 700; }
+.nav__acct-email { margin: 2px 0 14px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+.nav__acct-out {
+  width: 100%;
+  height: 40px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  font-weight: 600;
+  transition: background 0.25s, color 0.25s;
+}
+.nav__acct-out:hover { background: var(--ink); color: #fff; }
+
+.nav__cart {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--maroon);
+  color: #fff;
+  transition: background 0.25s;
+}
+.nav__cart svg { width: 21px; height: 21px; }
+.nav__cart:hover {
+  background: #561726;
+}
+/* Count badge on the icon's top-right corner. */
+.nav__cart-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--turmeric);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 2px solid var(--paper);
+}
+/* Pops once whenever an item is added (bubble re-mounts with a new key). */
+.nav__cart-count--bump { animation: cart-bump 0.6s var(--ease-out); }
+@keyframes cart-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.45); background: var(--turmeric); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Burger (mobile only) ---------- */
+.nav__burger {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--forest);
+  position: relative;
+}
+.nav__burger span {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  height: 1.6px;
+  background: #fff;
+  transition: transform 0.35s var(--ease-out);
+}
+.nav__burger span:first-child { top: 18px; }
+.nav__burger span:last-child { top: 25px; }
+.nav__burger[aria-expanded='true'] span:first-child { transform: translateY(3.5px) rotate(45deg); }
+.nav__burger[aria-expanded='true'] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+
+/* ---------- Mobile sheet ---------- */
+.nav__sheet {
+  position: fixed;
+  inset: var(--nav-h) 0 0 0;
+  background: var(--forest);
+  color: #fff;
+  padding: 32px var(--gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nav__sheet a {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 9vw, 52px);
+  line-height: 1.2;
+}
+.nav__sheet-cats {
+  margin-top: auto;
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .nav__links,
+  .nav__icon {
+    display: none;
+  }
+  /* Keep the signed-in avatar visible on phones so the login state is obvious. */
+  .nav__acct .nav__avatar { display: grid; place-items: center; width: 40px; height: 40px; }
+  .nav__burger {
+    display: block;
+  }
+}
+@media (max-width: 420px) {
+  .logo__by { display: none; }
+}
+
+/* Account row inside the mobile menu sheet. */
+.nav__sheet-acct {
+  align-self: flex-start;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Account menu links (My orders, Track an order) */
+.nav__acct-link { display: block; padding: 8px 0; font-size: 14.5px; font-weight: 600; border-top: 1px solid var(--line); }
+.nav__acct-link:hover { color: var(--forest); }
+.nav__acct-link + .nav__acct-out, .nav__acct-link:last-of-type { margin-bottom: 12px; }

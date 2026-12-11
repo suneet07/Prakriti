@@ -1,0 +1,124 @@
+/* =============================================================================
+   store.css: shared building blocks for the store pages
+   (shop, product, checkout, order, track, quote, contact, info pages).
+   Same tokens and type as the home page; components keep their own CSS.
+   ============================================================================= */
+
+/* ---------- Page shell ---------- */
+.page { padding-block: clamp(28px, 4vw, 64px) clamp(48px, 5vw, 80px); min-height: 60vh; }
+.page-head { margin-bottom: clamp(28px, 3.6vw, 56px); }
+.page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 86%;
+  font-variation-settings: 'opsz' 96;
+  font-size: clamp(38px, 5vw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.page-title em { font-style: normal; font-weight: 300; font-stretch: 100%; color: var(--forest); }
+.page-lede { margin: 16px 0 0; max-width: 60ch; font-size: clamp(16px, 1.2vw, 19px); color: var(--muted); }
+
+/* Breadcrumb: Home / Shop / Product */
+.crumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; font-size: 13.5px; color: var(--muted); }
+.crumbs li + li::before { content: '/'; margin-right: 8px; opacity: 0.6; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Soft panel (summary boxes, forms) */
+.panel { padding: clamp(20px, 2.2vw, 32px); border-radius: var(--radius); background: var(--paper-soft); border: 1px solid var(--line); }
+.panel h2, .panel h3 { margin-top: 0; }
+.h-sub {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 32;
+  font-weight: 650;
+  font-size: clamp(20px, 1.6vw, 26px);
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Forms ---------- */
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.form-grid .span-2 { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: 14px; font-weight: 600; }
+.field > span small { font-weight: 400; color: var(--muted); }
+.input, .select, .textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  font: inherit;
+  color: var(--ink);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.textarea { min-height: 110px; resize: vertical; }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 4px rgb(31 61 44 / 0.1); }
+.field.has-error .input, .field.has-error .select, .field.has-error .textarea { border-color: var(--maroon); }
+.field-error { margin: 0; font-size: 13px; color: var(--maroon); }
+.field-hint { margin: 0; font-size: 13px; color: var(--muted); }
+
+.check { display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--forest); }
+
+/* Message under a form: success / error */
+.notice { margin: 16px 0 0; padding: 12px 16px; border-radius: 12px; font-size: 14.5px; }
+.notice--ok { background: var(--sage); color: var(--forest-deep); }
+.notice--err { background: #f6e4e8; color: var(--maroon); }
+
+/* Big solid / outline buttons used on store pages (same shape as .pbtn) */
+.sbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15.5px;
+  white-space: nowrap;
+  transition: background 0.3s var(--ease-out), color 0.3s, border-color 0.3s, transform 0.2s;
+}
+.sbtn:active { transform: scale(0.98); }
+.sbtn--solid { background: var(--forest); color: #fff; }
+.sbtn--solid:hover { background: var(--forest-deep); }
+.sbtn--line { border: 1.5px solid var(--ink); }
+.sbtn--line:hover { background: var(--ink); color: #fff; }
+.sbtn--maroon { background: var(--maroon); color: #fff; }
+.sbtn--block { width: 100%; }
+.sbtn:disabled { opacity: 0.45; pointer-events: none; }
+
+/* Quantity stepper: [-] 2 [+] */
+.stepper { display: inline-flex; align-items: center; height: 46px; border: 1.5px solid var(--line); border-radius: 999px; }
+.stepper button { width: 42px; height: 100%; font-size: 18px; border-radius: 999px; }
+.stepper button:hover { background: var(--paper-soft); }
+.stepper button:disabled { opacity: 0.35; pointer-events: none; }
+.stepper output { min-width: 28px; text-align: center; font-weight: 600; }
+.stepper--sm { height: 36px; }
+.stepper--sm button { width: 34px; font-size: 16px; }
+
+/* Empty states (empty cart, no results, not found) */
+.empty { padding: clamp(40px, 6vw, 90px) 0; text-align: center; }
+.empty p { margin: 10px auto 24px; max-width: 46ch; color: var(--muted); }
+
+/* Status pill (order status, payment status) */
+.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 5px 12px; line-height: 1.2; white-space: nowrap; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--sage); color: var(--forest-deep); }
+.pill--warn { background: #fbefd5; color: #7a5410; }
+.pill--bad { background: #f6e4e8; color: var(--maroon); }
+
+/* Long-form text (policies, journal posts) */
+.prose { max-width: 72ch; font-size: 17px; line-height: 1.7; }
+.prose h2 { margin: 2em 0 0.5em; font-family: var(--font-display); font-variation-settings: 'opsz' 32; font-weight: 650; font-size: 24px; letter-spacing: -0.01em; }
+.prose p, .prose ul { margin: 0 0 1em; }
+.prose li { margin-bottom: 0.4em; }
+.prose a { color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.prose blockquote { margin: 1.6em 0; padding: 0.2em 0 0.2em 1.2em; border-left: 3px solid var(--turmeric); font-family: var(--font-display); font-weight: 600; font-size: 1.3em; line-height: 1.35; color: var(--forest-deep); }
+.prose h2:first-child { margin-top: 0; }

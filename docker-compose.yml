@@ -1,0 +1,69 @@
+# Full-stack Docker Compose for Prakritik (MongoDB + Express API + React/Nginx).
+#
+# Usage:
+#   Full stack:   docker compose up -d --build   -> http://localhost:5173
+#   MongoDB only: docker compose up -d mongo     -> for local `npm run dev`
+#   Stop:         docker compose stop            (keeps data in prakritik-mongo-data)
+#   Wipe DB:      docker compose down -v         (deletes the MongoDB volume)
+#
+# Before starting the full stack:
+#   1. Copy .env.example to .env and fill in VITE_GOOGLE_CLIENT_ID.
+#   2. Copy server/.env.example to server/.env and fill in GOOGLE_CLIENT_ID,
+#      GOOGLE_CLIENT_SECRET, and JWT_SECRET.
+
+services:
+  mongo:
+    image: mongo:8
+    container_name: prakritik-mongo
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"   # only reachable from this PC, not the local network
+    volumes:
+      - prakritik-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: prakritik-api
+    restart: unless-stopped
+    env_file:
+      - ./server/.env
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/prakritik
+      # Keep NODE_ENV=development for local HTTP (localhost:5173) so httpOnly
+      # session cookies work without HTTPS; set to production behind TLS.
+      NODE_ENV: ${API_NODE_ENV:-development}
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+    container_name: prakritik-web
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  prakritik-mongo-data:

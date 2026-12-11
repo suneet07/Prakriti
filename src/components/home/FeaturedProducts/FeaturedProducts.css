@@ -1,0 +1,50 @@
+/* =============================================================================
+   Featured products grid (the card itself: components/shop/ProductCard.css).
+   ============================================================================= */
+.featured { padding-top: clamp(48px, 5vw, 84px); padding-bottom: clamp(40px, 4vw, 64px); }
+
+/* Heading on one line, centred, with the grey line centred right under it
+   (no empty column beside a narrow heading). */
+.featured__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  margin-bottom: clamp(28px, 3vw, 48px);
+}
+.featured__head .sec-label { justify-content: center; margin-inline: auto; }
+.featured__head > div { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.featured__head .h-display { max-width: none; font-size: clamp(32px, 4.6vw, 88px); text-wrap: balance; }
+.featured__aside p {
+  margin: 0 auto;
+  max-width: 560px;
+  font-size: clamp(15px, 1.2vw, 19px);
+  color: var(--muted);
+}
+
+/* 4 columns on desktop; extra bottom padding leaves room for the column lag. */
+.featured__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(16px, 1.6vw, 28px);
+  row-gap: clamp(28px, 2.6vw, 44px);
+  padding-bottom: 40px;
+}
+
+/* ---------------- View all ---------------- */
+.featured__more { display: flex; justify-content: center; margin-top: clamp(24px, 2.6vw, 40px); }
+.btn--big { min-height: 66px; padding: 0 40px; font-size: 17px; }
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 1180px) {
+  .featured__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .featured__head { grid-template-columns: minmax(0, 1fr); }
+  .featured__aside p { margin: 0; }
+  .featured__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .featured__grid { column-gap: 12px; row-gap: 28px; }
+}
