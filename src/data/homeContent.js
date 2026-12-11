@@ -173,13 +173,12 @@ export const FOOTER = {
       ],
     },
     {
-      // Contact column. The old phone (+91 85860 46249), its WhatsApp link and
-      // hello@lovesmaking.in were removed (they came from another site).
-      // Add Prakritik's own email / phone here once they are final.
+      // Contact column. The old phone (+91 85860 46249), its WhatsApp link,
+      // hello@lovesmaking.in and the Laxmi Nagar address were removed (they
+      // came from another site). Add Prakritik's own details here once final.
       title: 'Contact',
       links: [
         { label: 'Contact us', href: '/contact' },
-        { label: 'Laxmi Nagar, Delhi 110092', href: 'https://maps.google.com/?q=E-44/A+Jawahar+Park+Laxmi+Nagar+Delhi+110092' },
       ],
     },
   ],
