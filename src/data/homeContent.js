@@ -13,6 +13,7 @@
 // -----------------------------------------------------------------------------
 
 import { CATEGORIES, PRODUCTS as ALL_PRODUCTS, FEATURED_IDS } from './products.js';
+import { CONTACT } from './contact.js';
 
 const IMG = (name) => `/images/${name}.jpg`;
 
@@ -173,12 +174,14 @@ export const FOOTER = {
       ],
     },
     {
-      // Contact column. The old phone (+91 85860 46249), its WhatsApp link,
-      // hello@lovesmaking.in and the Laxmi Nagar address were removed (they
-      // came from another site). Add Prakritik's own details here once final.
+      // Contact column: values come from data/contact.js (placeholders until
+      // Prakritik's real email, phone and address are in).
       title: 'Contact',
       links: [
-        { label: 'Contact us', href: '/contact' },
+        { label: CONTACT.email, href: `mailto:${CONTACT.email}` },
+        { label: CONTACT.phone, href: CONTACT.phoneHref },
+        { label: 'WhatsApp', href: CONTACT.whatsapp },
+        { label: CONTACT.addressShort, href: CONTACT.mapHref },
       ],
     },
   ],

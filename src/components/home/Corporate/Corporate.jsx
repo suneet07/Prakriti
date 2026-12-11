@@ -24,6 +24,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTra
 import { Link } from 'react-router-dom';
 import { SectionLabel, MaskWords, Reveal, Magnetic, EASE } from '../../shared/motionKit.jsx';
 import { CORPORATE } from '../../../data/homeContent.js';
+import { CONTACT } from '../../../data/contact.js';
 import './Corporate.css';
 
 export default function Corporate() {
@@ -161,8 +162,8 @@ export default function Corporate() {
               ))}
             </ul>
             <p className="corp__direct">
-              Prefer to talk directly? Call <a href="tel:+918586046249">+91 85860 46249</a> or{' '}
-              <a href="https://wa.me/918586046249" target="_blank" rel="noreferrer">WhatsApp our curation team</a>.
+              Prefer to talk directly? Call <a href={CONTACT.phoneHref}>{CONTACT.phone}</a> or{' '}
+              <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer">WhatsApp our curation team</a>.
             </p>
           </div>
         </div>
