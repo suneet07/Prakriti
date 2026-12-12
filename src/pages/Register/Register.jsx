@@ -7,7 +7,7 @@
 // panel on the left. Wired to POST /api/auth/register + Google OAuth.
 // -----------------------------------------------------------------------------
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
 import {
   AnimatePresence,
@@ -198,7 +198,7 @@ function GoogleButtonView({ variants, busy, error, onClick }) {
   );
 }
 
-function GoogleButtonLive({ variants }) {
+function GoogleButtonLive({ variants, nextUrl }) {
   const { signInWithGoogleCode } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -209,7 +209,7 @@ function GoogleButtonLive({ variants }) {
     onSuccess: async ({ code }) => {
       try {
         await signInWithGoogleCode(code);
-        navigate('/');
+        navigate(nextUrl, { replace: true });
       } catch (err) {
         setError(err.message);
         setBusy(false);
@@ -240,9 +240,12 @@ export default function Register() {
   const reduce = useReducedMotion();
   const { user, register } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const rawNext = params.get('next') || '/';
+  const nextUrl = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
 
   useEffect(() => { document.title = 'Create an account | Prakritik'; }, []);
-  useEffect(() => { if (user) navigate('/', { replace: true }); }, [user, navigate]);
+  useEffect(() => { if (user) navigate(nextUrl, { replace: true }); }, [user, navigate, nextUrl]);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -280,7 +283,7 @@ export default function Register() {
     try {
       await register({ name: cleanName, email: cleanEmail, phone: cleanPhone, password });
       setStatus('success');
-      navigate('/');
+      navigate(nextUrl, { replace: true });
     } catch (err) {
       setStatus('idle');
       if (err.details) setErrors(err.details);
@@ -430,10 +433,10 @@ export default function Register() {
 
             <motion.div className="divider register__divider" variants={item}><span>or</span></motion.div>
 
-            <GoogleButton variants={item} />
+            <GoogleButton variants={item} nextUrl={nextUrl} />
 
             <motion.p className="login__switch" variants={item}>
-              Already have an account? <Link className="link link--strong" to="/login">Log in</Link>
+              Already have an account? <Link className="link link--strong" to={nextUrl !== '/' ? `/login?next=${encodeURIComponent(nextUrl)}` : '/login'}>Log in</Link>
             </motion.p>
 
             <motion.p className="login__legal" variants={item}>

@@ -14,6 +14,7 @@ const reviewSchema = new mongoose.Schema(
     title: { type: String, required: true },
     body: String,
     verified: { type: Boolean, default: false }, // bought it (has an order with this product)
+    hidden: { type: Boolean, default: false },   // hidden by staff (admin panel > Reviews)
   },
   { timestamps: true }
 );

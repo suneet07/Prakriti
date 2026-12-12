@@ -51,3 +51,7 @@
   .olist a { grid-template-columns: minmax(0, 1fr) auto; }
   .olist__meta { grid-column: 1 / -1; }
 }
+
+/* Courier tracking line (AWB added from the admin panel). */
+.oview__track { background: var(--paper-soft); color: var(--ink); }
+.oview__track a { text-decoration: underline; }

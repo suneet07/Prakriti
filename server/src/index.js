@@ -1,24 +1,27 @@
 // server/src/index.js
 // -----------------------------------------------------------------------------
-// Prakritik API server (the "E" + "N" of MERN), port 5000 by default.
+// Prakritik API server entry point (Express + MongoDB), port 5000 by default.
 //
-// In development the React app (Vite, port 5173) proxies every /api request
-// here (see vite.config.js), so browser and API share one origin and the
-// session cookie just works, no CORS setup needed.
-//
-// Run:  cd server  ->  npm install  ->  copy .env.example to .env  ->  npm run dev
+// Folder layout:
+//   routes/       thin Express routers (paths + middleware -> controllers)
+//   controllers/  request handlers (public + controllers/admin/)
+//   services/     domain & external integrations (catalog, Razorpay, Shiprocket, mail, coupons)
+//   models/       Mongoose schemas
+//   middleware/   sessions, RBAC guards, rate limiter
+//   lib/          pure utilities (validation, CRUD factory, RBAC definitions, seed)
 // -----------------------------------------------------------------------------
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
-import { config } from './config.js';
-import authRoutes from './routes/auth.js';
-import orderRoutes from './routes/orders.js';
-import quoteRoutes from './routes/quotes.js';
-import contactRoutes from './routes/contact.js';
-import reviewRoutes from './routes/reviews.js';
+import { config, UPLOAD_DIR } from './config.js';
+import webhookRoutes from './routes/webhooks.js';
+import apiRoutes from './routes/index.js';
+import { seoFiles } from './routes/site.js';
 import { User } from './models/User.js';
-import { razorpayEnabled } from './lib/razorpay.js';
+import { razorpayEnabled } from './services/razorpay.js';
+import { getSettings, pricingRules } from './models/Setting.js';
+import { seed } from './lib/seed.js';
+import { applyRuntimeConfig } from './services/runtimeConfig.js';
 
 if (config.missing.length) {
   console.error(`\n[config] Missing in server/.env: ${config.missing.join(', ')}`);
@@ -28,30 +31,51 @@ if (config.missing.length) {
 
 const app = express();
 app.disable('x-powered-by');
+
+// Webhooks first: Razorpay needs the RAW body to verify HMAC signatures.
+app.use('/api/webhooks', webhookRoutes);
+
+// JSON parsing (admin saves can be bigger for rich HTML blog/CMS pages).
+app.use('/api/admin', express.json({ limit: '1mb' }));
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 
-// One line per API call in the terminal (method, path, status, time) to make debugging easy.
+// One line per API call in the terminal (method, path, status, duration).
 app.use('/api', (req, res, next) => {
   const t = Date.now();
   res.on('finish', () => console.log(`[api] ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - t}ms`));
   next();
 });
 
-// Behind a proxy in production (for correct client IPs in the rate limiter).
 if (config.isProd) app.set('trust proxy', 1);
 
-// What the checkout can offer (no secrets: just on/off).
-app.get('/api/config', (req, res) => {
-  res.json({ razorpay: razorpayEnabled() });
+// Uploaded media (images / icons / videos) served statically.
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true, index: false }));
+
+// Public checkout configuration & shared pricing rules (no secrets).
+app.get('/api/config', async (req, res) => {
+  let s = null;
+  if (mongoose.connection.readyState === 1) s = await getSettings().catch(() => null);
+  if (!s) return res.json({ razorpay: razorpayEnabled(), cod: true, rules: null, googleClientId: config.googleClientId });
+  res.json({
+    razorpay: razorpayEnabled() && s.payments.razorpayEnabled,
+    cod: s.payments.codEnabled,
+    rules: pricingRules(s),
+    labels: { standard: s.shipping.standardLabel, express: s.shipping.expressLabel, tax: s.tax.label },
+    currency: s.currency,
+    googleClientId: config.googleClientId,
+  });
 });
 
-// Quick check that the API (and the database) are up.
+// Dynamic /robots.txt and /sitemap.xml from Admin > SEO settings.
+app.use(seoFiles);
+
+// Health check.
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' });
 });
 
-// Database must be connected for anything below this line.
+// Require DB connection for all API routes below.
 app.use('/api', (req, res, next) => {
   if (mongoose.connection.readyState !== 1) {
     return res.status(503).json({ error: 'Database is not connected yet. Please try again shortly.' });
@@ -59,23 +83,19 @@ app.use('/api', (req, res, next) => {
   return next();
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/orders', orderRoutes);
-app.use('/api/quotes', quoteRoutes);
-app.use('/api/contact', contactRoutes);
-app.use('/api/reviews', reviewRoutes);
+// Mount all public & admin API routes.
+app.use('/api', apiRoutes);
 
 // Unknown /api routes.
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
-// Last-resort error handler: log it, never leak details to the browser.
+// Last-resort error handler.
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
   console.error('[server]', err);
   res.status(500).json({ error: 'Something went wrong' });
 });
 
-// Start listening right away; connect to MongoDB in the background.
 app.listen(config.port, () => {
   console.log(`[server] API on http://localhost:${config.port}`);
 });
@@ -85,5 +105,7 @@ mongoose
   .then(async () => {
     console.log('[db] MongoDB connected');
     await User.syncIndexes().catch((err) => console.warn('[db] User index sync warning:', err.message));
+    await seed().catch((err) => console.error('[seed] failed:', err.message));
+    await applyRuntimeConfig();
   })
   .catch((err) => console.error('[db] MongoDB connection failed:', err.message));

@@ -20,16 +20,19 @@ export const STATUS_TEXT = {
   awaiting_payment: 'Waiting for payment',
   placed: 'Order placed',
   confirmed: 'Confirmed',
+  packed: 'Packed, ready to ship',
   shipped: 'Shipped',
   delivered: 'Delivered',
   cancelled: 'Cancelled',
+  returned: 'Returned',
 };
 
 const date = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export default function OrderView({ order, onPay, paying }) {
-  const stepIndex = STEPS.findIndex((s) => s.key === order.status);
-  const unpaid = order.payment.method === 'razorpay' && order.payment.status !== 'paid';
+  // "packed" (set from the admin panel) shows as the Confirmed step.
+  const stepIndex = STEPS.findIndex((s) => s.key === (order.status === 'packed' ? 'confirmed' : order.status));
+  const unpaid = order.payment.method === 'razorpay' && ['pending', 'failed'].includes(order.payment.status);
 
   return (
     <div className="oview">
@@ -43,7 +46,15 @@ export default function OrderView({ order, onPay, paying }) {
       </div>
 
       {/* Progress: Placed > Confirmed > Shipped > Delivered */}
-      {order.status !== 'cancelled' && order.status !== 'awaiting_payment' && (
+      {/* Courier tracking (AWB from Shiprocket, added in the admin panel) */}
+      {order.tracking?.awb && (
+        <p className="notice oview__track">
+          Shipped with <b>{order.tracking.courier || 'our courier partner'}</b> · AWB <b>{order.tracking.awb}</b>
+          {order.tracking.url && <> · <a href={order.tracking.url} target="_blank" rel="noreferrer">Track parcel</a></>}
+        </p>
+      )}
+
+      {!['cancelled', 'returned', 'awaiting_payment'].includes(order.status) && (
         <ol className="osteps" aria-label="Order progress">
           {STEPS.map((s, i) => (
             <li key={s.key} className={i <= stepIndex ? 'is-done' : ''}>

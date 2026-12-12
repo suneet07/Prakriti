@@ -20,18 +20,22 @@ import Footer from '../../components/Footer/Footer.jsx';
 import ProductCard from '../../components/shop/ProductCard.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { PRODUCTS } from '../../data/products.js';
+import { useCatalog } from '../../context/CatalogContext.jsx'; // live, admin-managed catalogue
+import { useSite } from '../../context/SiteContext.jsx';
+import { useSeo } from '../../hooks/useSeo.js';
 import { MAX_QTY_PER_ITEM, SHIPPING, percentOff, rupees } from '../../lib/pricing.js';
 import { api } from '../../lib/api.js';
 import './Product.css';
 
 const EASE = [0.22, 1, 0.36, 1];
-const TABS = ['Description', 'Product details', 'Delivery', 'Care', 'Reviews'];
+const BASE_TABS = ['Description', 'Product details', 'Delivery', 'Care', 'Reviews'];
 const LIMITS = { names: 60, message: 200 }; // same limits the server enforces
+const HAS_HTML = /<[a-z][\s\S]*>/i;
 
 export default function Product() {
   const { slug } = useParams();
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const { bySlug } = useCatalog();
+  const product = bySlug.get(slug);
   if (!product) return <NotFound />;
   // key: reset all state when moving between products
   return <ProductView key={slug} product={product} />;
@@ -41,27 +45,42 @@ function ProductView({ product }) {
   const reduce = useReducedMotion();
   const navigate = useNavigate();
   const { addItem, openCart } = useCart();
+  const { user } = useAuth();
+  const { rules } = useSite();
   const [qty, setQty] = useState(1);
   const [pers, setPers] = useState({ names: '', message: '' });
-  const [tab, setTab] = useState(TABS[0]);
+  const tabs = useMemo(() => {
+    const t = [...BASE_TABS];
+    if (product.faqs?.length) t.splice(4, 0, 'FAQs');
+    return t;
+  }, [product.faqs]);
+  const [tab, setTab] = useState(BASE_TABS[0]);
   const [zoom, setZoom] = useState(null); // { x, y } in % while hovering the photo
 
+  const isRfq = product.productType === 'quotation';
   const inStock = product.stock > 0;
   const maxQty = Math.min(MAX_QTY_PER_ITEM, product.stock);
   const off = percentOff(product.price, product.originalPrice);
   const canPersonalise = product.personalization.length > 0;
 
-  useEffect(() => { document.title = `${product.name} | Prakritik`; }, [product]);
+  useSeo({
+    title: product.name,
+    description: product.shortDescription || product.description?.replace(/<[^>]+>/g, ' ').slice(0, 160),
+    seo: product.seo,
+    image: product.img,
+    path: `/product/${product.slug}`,
+  });
 
+  const { products: PRODUCTS } = useCatalog();
   const related = useMemo(() => {
     const same = PRODUCTS.filter((p) => p.category === product.category && p.slug !== product.slug);
     const others = PRODUCTS.filter((p) => p.category !== product.category && p.stock > 0);
     return [...same, ...others].slice(0, 4);
-  }, [product]);
+  }, [product, PRODUCTS]);
 
   const personalization = canPersonalise ? { names: pers.names.trim(), message: pers.message.trim() } : null;
   const onAdd = () => { addItem(product, { qty, personalization }); openCart(); };
-  const onBuy = () => { addItem(product, { qty, personalization }); navigate('/checkout'); };
+  const onBuy = () => { addItem(product, { qty, personalization }); navigate(user ? '/checkout' : '/login?next=/checkout'); };
 
   const stockText = !inStock ? 'Out of stock' : product.stock <= 5 ? `Only ${product.stock} left` : `In stock (${product.stock} available)`;
 
@@ -90,7 +109,7 @@ function ProductView({ product }) {
           >
             <img
               src={product.img}
-              alt={product.name}
+              alt={product.imageAlt || product.name}
               style={zoom ? { transform: 'scale(1.8)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
             />
             {off > 0 && <span className="prod__off">{off}% OFF</span>}
@@ -121,9 +140,18 @@ function ProductView({ product }) {
               {off > 0 && <s>{rupees(product.originalPrice)}</s>}
               {off > 0 && <em>Save {rupees(product.originalPrice - product.price)} ({off}% off)</em>}
             </p>
-            <p className="prod__tax">Inclusive of all taxes (18% GST). Free delivery on orders above {rupees(SHIPPING.freeAbove)}.</p>
+            <p className="prod__tax">
+              {rules.taxMode === 'exclusive'
+                ? `Plus ${product.gstRate ?? Math.round(rules.gstRate * 100)}% GST.`
+                : `Inclusive of all taxes (${product.gstRate ?? Math.round(rules.gstRate * 100)}% GST).`}
+              {rules.freeAbove > 0 ? ` Free delivery on orders above ${rupees(rules.freeAbove)}.` : ''}
+            </p>
 
-            <p className="prod__short">{product.description}</p>
+            {product.shortDescription ? (
+              <p className="prod__short">{product.shortDescription}</p>
+            ) : !HAS_HTML.test(product.description || '') ? (
+              <p className="prod__short">{product.description}</p>
+            ) : null}
 
             {product.features.length > 0 && (
               <ul className="prod__features">
@@ -131,34 +159,40 @@ function ProductView({ product }) {
               </ul>
             )}
 
-            {/* Personalisation (the old store offered names + message) */}
-            {canPersonalise && inStock && (
-              <div className="prod__pers">
-                <p className="prod__pers-title">✎ Personalise your gift <small>(optional)</small></p>
-                {product.personalization.includes('names') && (
-                  <label className="field">
-                    <span>Names <small>e.g. Aarav &amp; Meera</small></span>
-                    <input className="input" maxLength={LIMITS.names} value={pers.names} onChange={(e) => setPers({ ...pers, names: e.target.value })} />
-                  </label>
+            {isRfq ? (
+              <RfqForm product={product} />
+            ) : (
+              <>
+                {/* Personalisation (the old store offered names + message) */}
+                {canPersonalise && inStock && (
+                  <div className="prod__pers">
+                    <p className="prod__pers-title">✎ Personalise your gift <small>(optional)</small></p>
+                    {product.personalization.includes('names') && (
+                      <label className="field">
+                        <span>Names <small>e.g. Aarav &amp; Meera</small></span>
+                        <input className="input" maxLength={LIMITS.names} value={pers.names} onChange={(e) => setPers({ ...pers, names: e.target.value })} />
+                      </label>
+                    )}
+                    {product.personalization.includes('message') && (
+                      <label className="field">
+                        <span>Message on the card <small>{pers.message.length}/{LIMITS.message}</small></span>
+                        <textarea className="textarea" rows={3} maxLength={LIMITS.message} value={pers.message} onChange={(e) => setPers({ ...pers, message: e.target.value })} />
+                      </label>
+                    )}
+                  </div>
                 )}
-                {product.personalization.includes('message') && (
-                  <label className="field">
-                    <span>Message on the card <small>{pers.message.length}/{LIMITS.message}</small></span>
-                    <textarea className="textarea" rows={3} maxLength={LIMITS.message} value={pers.message} onChange={(e) => setPers({ ...pers, message: e.target.value })} />
-                  </label>
-                )}
-              </div>
-            )}
 
-            <div className="prod__buy">
-              <div className="stepper" aria-label="Quantity">
-                <button type="button" onClick={() => setQty((n) => Math.max(1, n - 1))} disabled={qty <= 1 || !inStock} aria-label="One less">−</button>
-                <output>{qty}</output>
-                <button type="button" onClick={() => setQty((n) => Math.min(maxQty, n + 1))} disabled={qty >= maxQty || !inStock} aria-label="One more">+</button>
-              </div>
-              <button type="button" className="sbtn sbtn--line" onClick={onAdd} disabled={!inStock}>Add to cart</button>
-              <button type="button" className="sbtn sbtn--solid" onClick={onBuy} disabled={!inStock}>Buy now</button>
-            </div>
+                <div className="prod__buy">
+                  <div className="stepper" aria-label="Quantity">
+                    <button type="button" onClick={() => setQty((n) => Math.max(1, n - 1))} disabled={qty <= 1 || !inStock} aria-label="One less">−</button>
+                    <output>{qty}</output>
+                    <button type="button" onClick={() => setQty((n) => Math.min(maxQty, n + 1))} disabled={qty >= maxQty || !inStock} aria-label="One more">+</button>
+                  </div>
+                  <button type="button" className="sbtn sbtn--line" onClick={onAdd} disabled={!inStock}>Add to cart</button>
+                  <button type="button" className="sbtn sbtn--solid" onClick={onBuy} disabled={!inStock}>{user ? 'Buy now' : 'Sign in to order'}</button>
+                </div>
+              </>
+            )}
 
             <ul className="prod__trust">
               <li>Artisan made</li>
@@ -173,7 +207,7 @@ function ProductView({ product }) {
         {/* ---------- Tabs ---------- */}
         <section className="prod__tabs">
           <div className="prod__tablist" role="tablist">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'is-on' : ''} onClick={() => setTab(t)}>
                 {t === 'Reviews' ? `Reviews (${product.reviewCount})` : t}
                 {tab === t && <motion.span className="prod__tabline" layoutId="tabline" />}
@@ -193,34 +227,79 @@ function ProductView({ product }) {
               {tab === 'Description' && (
                 <>
                   <h2>Thoughtfully made with purpose</h2>
-                  <p>{product.description}</p>
+                  {HAS_HTML.test(product.description || '') ? (
+                    <div dangerouslySetInnerHTML={{ __html: product.description }} />
+                  ) : (
+                    <p>{product.description}</p>
+                  )}
+                  {product.extraInfo && (
+                    <>
+                      <h3>{product.extraInfoTitle || 'More information'}</h3>
+                      <p style={{ whiteSpace: 'pre-wrap' }}>{product.extraInfo}</p>
+                    </>
+                  )}
                   <p>Every Prakritik purchase supports women-led enterprises, Self-Help Groups (SHGs), local artisans and community-based producers partnered with Sarvpriye Foundation.</p>
                 </>
               )}
               {tab === 'Product details' && (
-                <dl className="prod__specs">
-                  <div><dt>Category</dt><dd>{product.categoryName}</dd></div>
-                  <div><dt>SKU</dt><dd>{product.sku}</dd></div>
-                  {product.features.length > 0 && <div><dt>In the box</dt><dd>{product.features.join(' · ')}</dd></div>}
-                  <div><dt>Personalisation</dt><dd>{canPersonalise ? 'Names and a card message' : 'Not available'}</dd></div>
-                  {product.tags.length > 0 && <div><dt>Tags</dt><dd>{product.tags.join(', ')}</dd></div>}
-                  <div><dt>Price</dt><dd>{rupees(product.price)} incl. 18% GST</dd></div>
-                </dl>
+                <>
+                  <dl className="prod__specs">
+                    <div><dt>Category</dt><dd>{product.categoryName}</dd></div>
+                    <div><dt>SKU</dt><dd>{product.sku}</dd></div>
+                    {product.features.length > 0 && <div><dt>In the box</dt><dd>{product.features.join(' · ')}</dd></div>}
+                    {product.warrantyMonths > 0 && <div><dt>Warranty</dt><dd>{product.warrantyMonths} month{product.warrantyMonths === 1 ? '' : 's'}</dd></div>}
+                    {product.assemblyRequired && <div><dt>Assembly</dt><dd>Assembly required</dd></div>}
+                    <div><dt>Personalisation</dt><dd>{canPersonalise ? 'Names and a card message' : 'Not available'}</dd></div>
+                    {product.tags.length > 0 && <div><dt>Tags</dt><dd>{product.tags.join(', ')}</dd></div>}
+                    <div><dt>Price</dt><dd>{rupees(product.price)} ({rules.taxMode === 'exclusive' ? 'excl.' : 'incl.'} {product.gstRate ?? 18}% GST)</dd></div>
+                    {(product.specs || []).map((s, i) => (
+                      <div key={i}><dt>{s.field}</dt><dd>{s.value}{s.notes ? ` (${s.notes})` : ''}</dd></div>
+                    ))}
+                  </dl>
+                  {product.customOptions?.length > 0 && (
+                    <div style={{ marginTop: 20 }}>
+                      <h3>Customisation options</h3>
+                      <dl className="prod__specs">
+                        {product.customOptions.map((c, i) => (
+                          <div key={i}><dt>{c.category}</dt><dd>{c.choices}{c.appliesTo ? ` · ${c.appliesTo}` : ''}</dd></div>
+                        ))}
+                      </dl>
+                    </div>
+                  )}
+                </>
               )}
               {tab === 'Delivery' && (
                 <>
-                  <p>Standard delivery across India in {SHIPPING.eta}. Free on orders of {rupees(SHIPPING.freeAbove)} or more, otherwise {rupees(SHIPPING.fee)}.</p>
+                  {product.shippingInfo ? (
+                    <p style={{ whiteSpace: 'pre-wrap' }}>{product.shippingInfo}</p>
+                  ) : (
+                    <p>Standard delivery across India in {rules.eta || SHIPPING.eta}. Free on orders of {rupees(rules.freeAbove ?? SHIPPING.freeAbove)} or more, otherwise {rupees(rules.fee ?? SHIPPING.fee)}.</p>
+                  )}
                   <p>Personalised items are made to order and may take 1–2 extra days. You’ll get your order number at checkout and can follow it on <Link to="/track-order">Track order</Link>.</p>
                   <p>See the full <Link to="/shipping-policy">shipping policy</Link>.</p>
                 </>
               )}
               {tab === 'Care' && (
-                <ul>
-                  <li>Keep away from direct sunlight and moisture.</li>
-                  <li>Never leave a burning candle unattended; trim the wick before each use.</li>
-                  <li>Store chocolates in a cool, dry place (below 25°C).</li>
-                  <li>Handmade pieces carry small natural variations: that’s part of their character.</li>
-                </ul>
+                product.care ? (
+                  <p style={{ whiteSpace: 'pre-wrap' }}>{product.care}</p>
+                ) : (
+                  <ul>
+                    <li>Keep away from direct sunlight and moisture.</li>
+                    <li>Never leave a burning candle unattended; trim the wick before each use.</li>
+                    <li>Store chocolates in a cool, dry place (below 25°C).</li>
+                    <li>Handmade pieces carry small natural variations: that’s part of their character.</li>
+                  </ul>
+                )
+              )}
+              {tab === 'FAQs' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {(product.faqs || []).map((faq, i) => (
+                    <div key={i}>
+                      <h3 style={{ marginBottom: 4 }}>{faq.q}</h3>
+                      <p>{faq.a}</p>
+                    </div>
+                  ))}
+                </div>
               )}
               {tab === 'Reviews' && <Reviews product={product} />}
             </motion.div>
@@ -237,6 +316,58 @@ function ProductView({ product }) {
       </main>
       <Footer />
     </>
+  );
+}
+
+/* -----------------------------------------------------------------------------
+   RFQ quotation form (shown instead of Add to cart on productType='quotation')
+----------------------------------------------------------------------------- */
+function RfqForm({ product }) {
+  const { user } = useAuth();
+  const [f, setF] = useState({ name: user?.name || '', email: user?.email || '', phone: '', company: '', location: '', quantity: 10, message: '' });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [refNo, setRefNo] = useState('');
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr('');
+    try {
+      const r = await api('/site/quotation', { method: 'POST', body: { product: product.slug, ...f, quantity: Number(f.quantity) || 1 } });
+      setRefNo(r.reference);
+    } catch (ex) {
+      setErr(ex.message || 'Could not submit your quote request.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (refNo) {
+    return (
+      <div className="panel" style={{ padding: 20, marginTop: 16 }}>
+        <p className="notice notice--ok" style={{ margin: 0 }}>
+          Quote request received! Reference: <b>{refNo}</b>. Our team will get back to you within one business day.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form className="panel" onSubmit={submit} style={{ padding: 20, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <p style={{ fontWeight: 600, margin: 0 }}>Request a custom / bulk quote</p>
+      <div className="form-grid">
+        <label className="field"><span>Your name *</span><input className="input" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+        <label className="field"><span>Email *</span><input className="input" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+        <label className="field"><span>Mobile (10 digits) *</span><input className="input" type="tel" required value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+        <label className="field"><span>Quantity *</span><input className="input" type="number" min="1" required value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} /></label>
+        <label className="field"><span>Company / organisation</span><input className="input" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} /></label>
+        <label className="field"><span>City / location</span><input className="input" value={f.location} onChange={(e) => setF({ ...f, location: e.target.value })} /></label>
+      </div>
+      <label className="field"><span>Requirements / customisation notes</span><textarea className="textarea" rows={3} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></label>
+      {err && <p className="notice notice--err">{err}</p>}
+      <button className="sbtn sbtn--solid sbtn--block" disabled={busy}>{busy ? 'Sending request…' : 'Request a quote'}</button>
+    </form>
   );
 }
 

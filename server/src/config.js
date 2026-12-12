@@ -4,10 +4,12 @@
 // Secrets live ONLY in .env, which is git-ignored. Never hard-code them here.
 // -----------------------------------------------------------------------------
 import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 dotenv.config({ quiet: true });
 
-const required = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'MONGO_URI', 'JWT_SECRET'];
+const required = ['MONGO_URI', 'JWT_SECRET'];
 const missing = required.filter((k) => !process.env[k]);
 
 export const config = {
@@ -29,6 +31,36 @@ export const config = {
   // Without them, checkout offers Cash on Delivery only.
   razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
+  // Webhook secret (Razorpay Dashboard > Webhooks). Optional: lets Razorpay
+  // tell us about payments/refunds even if the customer closes the browser.
+  razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
+
+  // ---- Admin panel ----
+  // Signs the admin session id cookie (express-session). Falls back to a value
+  // derived from JWT_SECRET so old .env files keep working, but set your own.
+  sessionSecret: process.env.SESSION_SECRET || `${process.env.JWT_SECRET || ''}:admin-session`,
+  adminSessionHours: Number(process.env.ADMIN_SESSION_HOURS) || 8,
+  // First Super Admin, created on startup ONLY when there are no staff accounts
+  // yet. Change the password from the panel after the first sign-in.
+  adminSeedEmail: (process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
+  adminSeedPassword: process.env.ADMIN_PASSWORD || '',
+  adminSeedName: process.env.ADMIN_NAME || 'Store Owner',
+
+  // ---- Shiprocket (shipping) ----
+  // API user from Shiprocket > Settings > API > Configure. Empty = mock mode
+  // (fake couriers/AWBs so the admin flow can be tested without an account).
+  shiprocketEmail: process.env.SHIPROCKET_EMAIL || '',
+  shiprocketPassword: process.env.SHIPROCKET_PASSWORD || '',
+  shiprocketMock: process.env.SHIPROCKET_MOCK === 'true',
+  // Pickup address NAME exactly as saved in Shiprocket > Settings > Pickup Addresses.
+  shiprocketPickupLocation: process.env.SHIPROCKET_PICKUP_LOCATION || 'Primary',
+  // Any long random string; paste the same value as the webhook token in Shiprocket.
+  shiprocketWebhookToken: process.env.SHIPROCKET_WEBHOOK_TOKEN || '',
+  shiprocketPickupPincode: process.env.SHIPROCKET_PICKUP_PINCODE || '110001',
 
   missing, // names of required settings that are not set (shown at startup)
 };
+
+// Where uploaded product photos are saved (served at /uploads). Default:
+// server/uploads. In Docker this folder is a volume so photos survive rebuilds.
+export const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'uploads');

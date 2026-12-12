@@ -9,7 +9,8 @@
 # Before starting the full stack:
 #   1. Copy .env.example to .env and fill in VITE_GOOGLE_CLIENT_ID.
 #   2. Copy server/.env.example to server/.env and fill in GOOGLE_CLIENT_ID,
-#      GOOGLE_CLIENT_SECRET, and JWT_SECRET.
+#      GOOGLE_CLIENT_SECRET, JWT_SECRET, SESSION_SECRET and ADMIN_EMAIL /
+#      ADMIN_PASSWORD (first admin for /admin). Razorpay + Shiprocket optional.
 
 services:
   mongo:
@@ -40,6 +41,9 @@ services:
       # Keep NODE_ENV=development for local HTTP (localhost:5173) so httpOnly
       # session cookies work without HTTPS; set to production behind TLS.
       NODE_ENV: ${API_NODE_ENV:-development}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - prakritik-uploads:/app/uploads   # admin product photos survive rebuilds
     ports:
       - "127.0.0.1:5000:5000"
     depends_on:
@@ -67,3 +71,4 @@ services:
 
 volumes:
   prakritik-mongo-data:
+  prakritik-uploads:

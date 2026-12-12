@@ -18,7 +18,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import ProductCard from '../../components/shop/ProductCard.jsx';
 import Footer from '../../components/Footer/Footer.jsx';
 import { MaskWords } from '../../components/shared/motionKit.jsx';
-import { CATEGORIES, PRODUCTS, FEATURED_IDS } from '../../data/products.js';
+import { useCatalog } from '../../context/CatalogContext.jsx'; // live, admin-managed catalogue
 import './Shop.css';
 
 const SORTS = [
@@ -29,15 +29,15 @@ const SORTS = [
   { value: 'rating', label: 'Most reviewed' },
 ];
 
-// Featured order: the 8 featured items first, then the rest by id (newest first).
-const featuredRank = (p) => {
-  const i = FEATURED_IDS.indexOf(p.id);
-  return i === -1 ? 100 + (1000 - p.id) : i;
-};
-
-const PRICE_MAX = Math.max(...PRODUCTS.map((p) => p.price));
-
 export default function Shop() {
+  // Products + categories come from the admin panel (see CatalogContext).
+  const { products: PRODUCTS, categories: CATEGORIES, featured } = useCatalog();
+  const PRICE_MAX = Math.max(0, ...PRODUCTS.map((p) => p.price));
+  // Featured order: featured items first (admin "Featured" switch), then newest first.
+  const featuredRank = (p) => {
+    const i = featured.indexOf(p);
+    return i === -1 ? 100 + (1e13 - new Date(p.createdAt).getTime()) / 1e10 : i;
+  };
   const [params, setParams] = useSearchParams();
   const [panelOpen, setPanelOpen] = useState(false); // mobile filters panel
   const searchRef = useRef(null);
@@ -88,7 +88,7 @@ export default function Shop() {
       rating: (a, b) => b.reviewCount - a.reviewCount,
     };
     return [...list].sort(by[sort] ?? by.featured);
-  }, [q, category, stock, pers, min, max, sort]);
+  }, [q, category, stock, pers, min, max, sort, PRODUCTS, featured]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const activeCount = [category, stock, pers, min, max].filter(Boolean).length;
   const catName = CATEGORIES.find((c) => c.slug === category)?.name;

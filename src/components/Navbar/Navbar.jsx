@@ -12,12 +12,19 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../Logo/Logo.jsx';
 import { useLenis, useLenisScroll } from '../../hooks/useLenis.jsx';
-import { NAV_LINKS, CATEGORIES } from '../../data/heroContent.js';
+import { NAV_LINKS } from '../../data/heroContent.js';
+import { useCatalog } from '../../context/CatalogContext.jsx'; // categories from the admin panel
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useSite } from '../../context/SiteContext.jsx';
 import './Navbar.css';
 
 export default function Navbar() {
+  const { categories: CATEGORIES } = useCatalog();
+  const { site } = useSite();
+  const navLinks = site?.menus?.header_main?.length
+    ? site.menus.header_main.map((m) => ({ label: m.title, href: m.url, hasMenu: m.url === '/shop' || m.url === '#shop' }))
+    : NAV_LINKS;
   // Live cart count (product cards call addItem in CartContext).
   const { count: cartCount, openCart } = useCart();
   // Signed-in user (null when signed out) + sign out, from AuthContext.
@@ -76,7 +83,7 @@ export default function Navbar() {
 
         {/* ---------- Desktop links ---------- */}
         <nav className="nav__links" aria-label="Main">
-          {NAV_LINKS.map((link) =>
+          {navLinks.map((link) =>
             link.hasMenu ? (
               // Dropdown opens on hover AND keyboard focus (focus-within in CSS).
               <div className="nav__item nav__item--menu" key={link.label}>
@@ -195,7 +202,7 @@ export default function Navbar() {
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
-            {NAV_LINKS.map((link, i) => (
+            {navLinks.map((link, i) => (
               <motion.a
                 key={link.label}
                 href={link.href}
