@@ -16,11 +16,9 @@
 //   - statement: ScrubWords (faint -> ink, tied to scroll position)
 //   - floating photos: 3 depths of parallax + slow rotation
 //   - category rows: divider lines draw left -> right, rows rise in
-//   - hover preview: spring-follows the cursor, photos cross-fade + zoom
-//     (desktop only; on touch screens each row shows a small inline photo)
 // -----------------------------------------------------------------------------
 import { useRef, useState } from 'react';
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { SectionLabel, ScrubWords, EASE, useNarrow } from '../../shared/motionKit.jsx';
 import { SHOP, tilesFor } from '../../../data/homeContent.js';
@@ -46,23 +44,7 @@ export default function ShopIntro() {
   const k = narrow ? 0.3 : 1; // phones: smaller float distance so photos never cover the text
   const introRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: introRef, offset: ['start end', 'end start'] });
-
-  /* ---- Cursor-following preview for the category list ---- */
-  const listRef = useRef(null);
   const [active, setActive] = useState(-1); // which row is hovered (-1 = none)
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const px = useSpring(mx, { stiffness: 160, damping: 22, mass: 0.6 });
-  const py = useSpring(my, { stiffness: 160, damping: 22, mass: 0.6 });
-  // Tilt the preview a little in the direction it is moving.
-  const vx = useVelocity(px);
-  const tilt = useSpring(useTransform(vx, [-2000, 2000], [-12, 12]), { stiffness: 120, damping: 20 });
-
-  const onMove = (e) => {
-    const r = listRef.current.getBoundingClientRect();
-    mx.set(e.clientX - r.left);
-    my.set(e.clientY - r.top);
-  };
 
   return (
     <section id="shop" className="section shop" aria-labelledby="shop-title">
@@ -83,8 +65,6 @@ export default function ShopIntro() {
         {/* ================= Category index ================= */}
         <div
           className="cats"
-          ref={listRef}
-          onMouseMove={onMove}
           onMouseLeave={() => setActive(-1)}
         >
           <ul className="cats__list">
@@ -118,29 +98,6 @@ export default function ShopIntro() {
               </motion.li>
             ))}
           </ul>
-
-          {/* Floating preview (desktop pointer only, hidden for touch in CSS) */}
-          {!reduce && (
-            <motion.div
-              className="cats__preview"
-              aria-hidden="true"
-              style={{ x: px, y: py, rotate: tilt }}
-              animate={{ opacity: active === -1 ? 0 : 1, scale: active === -1 ? 0.6 : 1 }}
-              transition={{ duration: 0.45, ease: EASE }}
-            >
-              {CATEGORY_TILES.map((c, i) => (
-                <motion.img
-                  key={c.slug}
-                  src={c.img}
-                  alt=""
-                  loading="lazy"
-                  style={{ objectPosition: c.pos }}
-                  animate={{ opacity: active === i ? 1 : 0, scale: active === i ? 1 : 1.25 }}
-                  transition={{ duration: 0.6, ease: EASE }}
-                />
-              ))}
-            </motion.div>
-          )}
         </div>
       </div>
     </section>

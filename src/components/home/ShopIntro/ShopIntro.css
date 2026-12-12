@@ -114,36 +114,11 @@
 .cat-row.is-dim .cat-row__name,
 .cat-row.is-dim .cat-row__note { opacity: 0.35; }
 
-/* Inline thumbnail: hidden on desktop (the floating preview is used instead). */
+/* Inline thumbnail: hidden on desktop, shown on narrow / touch screens. */
 .cat-row__thumb { display: none; }
-
-/* Floating preview that follows the cursor (x/y set by motion). */
-.cats__preview {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: clamp(220px, 19vw, 320px);
-  aspect-ratio: 4 / 5;
-  margin-left: calc(clamp(220px, 19vw, 320px) / -2);
-  margin-top: calc(clamp(220px, 19vw, 320px) * -0.625);
-  border-radius: var(--radius);
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 5;
-  background: var(--sage);
-  box-shadow: 0 30px 60px -20px rgb(20 42 30 / 0.35);
-}
-.cats__preview img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 
 /* ---------------- Responsive ---------------- */
 @media (max-width: 900px), (hover: none) {
-  .cats__preview { display: none; }
   .cat-row__link { grid-template-columns: 56px minmax(0, 1fr); }
   .cat-row__n { display: none; }
   .cat-row__thumb {
