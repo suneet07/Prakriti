@@ -10,6 +10,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import Footer from '../../components/Footer/Footer.jsx';
 import { MaskWords } from '../../components/shared/motionKit.jsx';
 import { CORPORATE } from '../../data/homeContent.js';
+import { CONTACT } from '../../data/contact.js';
 import { api } from '../../lib/api.js';
 import './CorporateOrders.css';
 
@@ -84,7 +85,7 @@ export default function CorporateOrders() {
               {CORPORATE.steps.map((s, i) => <li key={s}><b>{String(i + 1).padStart(2, '0')}</b>{s}</li>)}
             </ol>
             <p>{CORPORATE.help}</p>
-            <p className="corpage__direct">Prefer to talk? Call <a href="tel:+918586046249">+91 85860 46249</a> or <a href="https://wa.me/918586046249" target="_blank" rel="noreferrer">WhatsApp us</a>.</p>
+            <p className="corpage__direct">Prefer to talk? Call <a href={CONTACT.phoneHref}>{CONTACT.phone}</a> or <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer">WhatsApp us</a>.</p>
           </aside>
 
           <form id="corporate-quote" className="panel corpage__form" onSubmit={submit} noValidate>

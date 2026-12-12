@@ -12,15 +12,9 @@
 // -----------------------------------------------------------------------------
 import { SHIPPING } from '../lib/pricing.js';
 
-export const CONTACT = {
-  email: 'hello@lovesmaking.in',
-  phone: '+91 85860 46249',
-  phoneHref: 'tel:+918586046249',
-  whatsapp: 'https://wa.me/918586046249',
-  address: 'E-44/A, 2nd Floor, Block E, Jawahar Park, Laxmi Nagar, Delhi 110092',
-  mapHref: 'https://maps.google.com/?q=E-44/A+Jawahar+Park+Laxmi+Nagar+Delhi+110092',
-  hours: 'Monday to Saturday, 10:00 AM to 7:00 PM IST',
-};
+// Contact details live in data/contact.js (placeholders for now); re-exported
+// here so existing imports keep working.
+export { CONTACT } from './contact.js';
 
 const UPDATED = 'December 2026';
 

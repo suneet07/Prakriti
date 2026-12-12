@@ -13,6 +13,7 @@
 // -----------------------------------------------------------------------------
 
 import { CATEGORIES, PRODUCTS as ALL_PRODUCTS, FEATURED_IDS } from './products.js';
+import { CONTACT } from './contact.js';
 
 const IMG = (name) => `/images/${name}.jpg`;
 
@@ -173,13 +174,14 @@ export const FOOTER = {
       ],
     },
     {
-      // Contact details from the existing store's settings (Dec 2026).
+      // Contact column: values come from data/contact.js (placeholders until
+      // Prakritik's real email, phone and address are in).
       title: 'Contact',
       links: [
-        { label: 'hello@lovesmaking.in', href: 'mailto:hello@lovesmaking.in' },
-        { label: '+91 85860 46249', href: 'tel:+918586046249' },
-        { label: 'WhatsApp', href: 'https://wa.me/918586046249' },
-        { label: 'Laxmi Nagar, Delhi 110092', href: 'https://maps.google.com/?q=E-44/A+Jawahar+Park+Laxmi+Nagar+Delhi+110092' },
+        { label: CONTACT.email, href: `mailto:${CONTACT.email}` },
+        { label: CONTACT.phone, href: CONTACT.phoneHref },
+        { label: 'WhatsApp', href: CONTACT.whatsapp },
+        { label: CONTACT.addressShort, href: CONTACT.mapHref },
       ],
     },
   ],

@@ -6,9 +6,10 @@
 // -----------------------------------------------------------------------------
 import { motion } from 'motion/react';
 import { useLocation } from 'react-router-dom';
+import { CONTACT } from '../../data/contact.js';
 import './WhatsAppButton.css';
 
-const NUMBER = '918586046249'; // store WhatsApp (country code, no +)
+const NUMBER = CONTACT.whatsappNumber; // store WhatsApp, set in data/contact.js
 
 export default function WhatsAppButton() {
   const { pathname } = useLocation();
