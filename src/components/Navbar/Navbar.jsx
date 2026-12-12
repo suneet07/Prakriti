@@ -12,12 +12,14 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../Logo/Logo.jsx';
 import { useLenis, useLenisScroll } from '../../hooks/useLenis.jsx';
-import { NAV_LINKS, CATEGORIES } from '../../data/heroContent.js';
+import { NAV_LINKS } from '../../data/heroContent.js';
+import { useCatalog } from '../../context/CatalogContext.jsx'; // categories from the admin panel
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import './Navbar.css';
 
 export default function Navbar() {
+  const { categories: CATEGORIES } = useCatalog();
   // Live cart count (product cards call addItem in CartContext).
   const { count: cartCount, openCart } = useCart();
   // Signed-in user (null when signed out) + sign out, from AuthContext.

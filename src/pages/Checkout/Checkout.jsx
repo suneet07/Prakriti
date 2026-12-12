@@ -50,6 +50,7 @@ export default function Checkout() {
   const [errors, setErrors] = useState({});
   const [method, setMethod] = useState('cod');
   const [online, setOnline] = useState(false); // is Razorpay configured on the server?
+  const [codOk, setCodOk] = useState(true);     // admin can switch COD off (Settings)
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -57,7 +58,7 @@ export default function Checkout() {
 
   // Ask the server which payment methods are available.
   useEffect(() => {
-    api('/config').then((c) => { setOnline(c.razorpay); if (c.razorpay) setMethod('razorpay'); }).catch(() => {});
+    api('/config').then((c) => { setOnline(c.razorpay); setCodOk(c.cod !== false); if (c.razorpay) setMethod('razorpay'); }).catch(() => {});
   }, []);
 
   // Fill name + email from the Google account when empty.
@@ -188,10 +189,10 @@ export default function Checkout() {
                   </span>
                 </label>
                 <label className={`paychoice__opt${method === 'cod' ? ' is-on' : ''}`}>
-                  <input type="radio" name="pay" value="cod" checked={method === 'cod'} onChange={() => setMethod('cod')} />
+                  <input type="radio" name="pay" value="cod" checked={method === 'cod'} onChange={() => setMethod('cod')} disabled={!codOk} />
                   <span>
                     <b>Cash on Delivery</b>
-                    <small>Pay when your order arrives. No extra fee.</small>
+                    <small>{codOk ? 'Pay when your order arrives. No extra fee.' : 'Not available right now'}</small>
                   </span>
                 </label>
               </div>

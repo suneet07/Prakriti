@@ -16,7 +16,8 @@ import crypto from 'node:crypto';
 import { Order } from '../models/Order.js';
 import { optionalAuth, requireAuth } from '../middleware/session.js';
 import { rateLimit } from '../middleware/rateLimit.js';
-import { productBySlug, totalsFor, MAX_QTY_PER_ITEM, PERSONALIZATION_LIMITS } from '../catalog.js';
+import { productBySlug, totalsFor, MAX_QTY_PER_ITEM, PERSONALIZATION_LIMITS, deductStock } from '../catalog.js';
+import { getSettings } from '../models/Setting.js';
 import { checker, str, cleanPhone, EMAIL_RE, PHONE_RE, PINCODE_RE } from '../lib/validate.js';
 import { code, secret } from '../lib/ids.js';
 import { config } from '../config.js';
@@ -66,13 +67,16 @@ router.post('/', rateLimit({ windowMs: 10 * 60_000, max: 15 }), optionalAuth, as
     // Payment method
     const method = b.paymentMethod === 'razorpay' ? 'razorpay' : b.paymentMethod === 'cod' ? 'cod' : '';
     v.need('paymentMethod', !!method, 'Please choose how you would like to pay.');
-    v.need('paymentMethod', method !== 'razorpay' || razorpayEnabled(), 'Online payment is not available right now. Please choose Cash on Delivery.');
+    // Admin panel > Settings can switch either method off.
+    const settings = await getSettings();
+    v.need('paymentMethod', method !== 'razorpay' || (razorpayEnabled() && settings.razorpayEnabled), 'Online payment is not available right now. Please choose Cash on Delivery.');
+    v.need('paymentMethod', method !== 'cod' || settings.codEnabled, 'Cash on Delivery is not available right now. Please pay online.');
 
     // Items: re-priced from the catalogue
     const items = [];
     const raw = Array.isArray(b.items) ? b.items.slice(0, 30) : [];
     for (const it of raw) {
-      const p = productBySlug(it?.slug);
+      const p = await productBySlug(it?.slug); // from MongoDB (admin-managed)
       const qty = Math.floor(Number(it?.qty));
       if (!p) { v.need('items', false, 'One of the products in your cart is no longer available.'); break; }
       if (p.stock <= 0) { v.need('items', false, `${p.name} is out of stock.`); break; }
@@ -102,6 +106,10 @@ router.post('/', rateLimit({ windowMs: 10 * 60_000, max: 15 }), optionalAuth, as
       status: method === 'cod' ? 'placed' : 'awaiting_payment',
       history: [{ status: method === 'cod' ? 'placed' : 'awaiting_payment', note: method === 'cod' ? 'Order placed (Cash on Delivery)' : 'Waiting for online payment' }],
     });
+    // COD orders are real right away: take the items off stock now.
+    // (Razorpay orders do this once the payment is verified.)
+    if (method === 'cod') await deductStock(order);
+
     // Order numbers are random; on the (very rare) clash, draw another.
     for (let i = 0; ; i++) {
       try { await order.save(); break; } catch (err) {
@@ -162,7 +170,9 @@ router.post('/:number/verify', rateLimit({ windowMs: 10 * 60_000, max: 30 }), as
     if (order.payment.status !== 'paid') {
       order.payment.status = 'paid';
       order.payment.razorpayPaymentId = str(paymentId, 60);
-      order.status = 'placed';
+      order.payment.paidAt = new Date();
+      if (order.status === 'awaiting_payment') order.status = 'placed';
+      await deductStock(order);
       order.history.push({ status: 'placed', note: 'Payment received online' });
       await order.save();
     }

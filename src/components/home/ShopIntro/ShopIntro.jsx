@@ -23,7 +23,8 @@ import { useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { SectionLabel, ScrubWords, EASE, useNarrow } from '../../shared/motionKit.jsx';
-import { SHOP, CATEGORY_TILES } from '../../../data/homeContent.js';
+import { SHOP, tilesFor } from '../../../data/homeContent.js';
+import { useCatalog } from '../../../context/CatalogContext.jsx'; // live categories
 import './ShopIntro.css';
 
 /* One floating photo; `depth` = how far it travels while the section scrolls. */
@@ -38,6 +39,8 @@ function Floater({ photo, className, depth, spin, progress, reduce }) {
 }
 
 export default function ShopIntro() {
+  const { categories, products } = useCatalog();
+  const CATEGORY_TILES = tilesFor(categories, products);
   const reduce = useReducedMotion();
   const narrow = useNarrow();
   const k = narrow ? 0.3 : 1; // phones: smaller float distance so photos never cover the text

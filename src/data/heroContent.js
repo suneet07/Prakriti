@@ -18,7 +18,7 @@ export const NAV_LINKS = [
 ];
 
 // Product categories: the real store categories (single source: data/products.js).
-export { CATEGORIES } from './products.js';
+export { CATEGORIES } from './products.js'; // built-in fallback; live list: useCatalog()
 
 // Hero copy.
 export const HERO = {

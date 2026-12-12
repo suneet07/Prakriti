@@ -34,7 +34,7 @@ export const SHOP = {
 // Category rows: the real store categories (see data/products.js), each with
 // a photo from one of its products for the hover preview.
 const P = (slug) => `/images/products/${slug}.jpg`;
-const CAT_LOOK = {
+export const CAT_LOOK = {
   anniversary:  { note: 'Memory boxes and keepsakes', img: P('anniversary-memory-box'), pos: '50% 50%' },
   birthday:     { note: 'Surprise boxes, ready to give', img: P('birthday-surprise-box'), pos: '50% 50%' },
   chocolates:   { note: 'Artisan pralines and truffles', img: P('artisan-heart-praline-truffle-chocolate-box'), pos: '50% 50%' },
@@ -46,6 +46,14 @@ const CAT_LOOK = {
   wedding:      { note: 'Hampers, return gifts, room decor', img: P('bride-groom-hamper'), pos: '50% 50%' },
 };
 export const CATEGORY_TILES = CATEGORIES.map((c) => ({ ...c, ...CAT_LOOK[c.slug] }));
+
+/** Tiles for the LIVE categories (admin-managed). A new category without a
+    look above uses the photo of its first product. */
+export const tilesFor = (categories, products) =>
+  categories.map((c) => ({
+    ...c,
+    ...(CAT_LOOK[c.slug] ?? { note: '', img: products.find((p) => p.category === c.slug)?.img ?? '', pos: '50% 50%' }),
+  }));
 
 // The big "zoom-in" moment: one collection photo grows to fill the screen,
 // while the four product photos around it drift away.

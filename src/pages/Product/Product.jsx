@@ -20,7 +20,7 @@ import Footer from '../../components/Footer/Footer.jsx';
 import ProductCard from '../../components/shop/ProductCard.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { PRODUCTS } from '../../data/products.js';
+import { useCatalog } from '../../context/CatalogContext.jsx'; // live, admin-managed catalogue
 import { MAX_QTY_PER_ITEM, SHIPPING, percentOff, rupees } from '../../lib/pricing.js';
 import { api } from '../../lib/api.js';
 import './Product.css';
@@ -31,7 +31,8 @@ const LIMITS = { names: 60, message: 200 }; // same limits the server enforces
 
 export default function Product() {
   const { slug } = useParams();
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const { bySlug } = useCatalog();
+  const product = bySlug.get(slug);
   if (!product) return <NotFound />;
   // key: reset all state when moving between products
   return <ProductView key={slug} product={product} />;
@@ -53,11 +54,12 @@ function ProductView({ product }) {
 
   useEffect(() => { document.title = `${product.name} | Prakritik`; }, [product]);
 
+  const { products: PRODUCTS } = useCatalog();
   const related = useMemo(() => {
     const same = PRODUCTS.filter((p) => p.category === product.category && p.slug !== product.slug);
     const others = PRODUCTS.filter((p) => p.category !== product.category && p.stock > 0);
     return [...same, ...others].slice(0, 4);
-  }, [product]);
+  }, [product, PRODUCTS]);
 
   const personalization = canPersonalise ? { names: pers.names.trim(), message: pers.message.trim() } : null;
   const onAdd = () => { addItem(product, { qty, personalization }); openCart(); };

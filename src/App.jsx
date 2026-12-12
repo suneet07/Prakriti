@@ -14,16 +14,19 @@
 //   /shipping-policy  /returns-refunds  /privacy-policy  /terms
 //   /journal  /journal/:slug   Gifting Journal
 //   /login                 sign in
+//   /admin/*               ADMIN PANEL (separate layout, loaded only when
+//                          visited, see src/admin/AdminApp.jsx)
 //   anything else          404 page
 //
 // Announcement bar, Navbar, cart drawer, welcome toast and the WhatsApp button
 // sit outside <Routes> so they stay mounted between pages.
 // -----------------------------------------------------------------------------
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { SmoothScrollProvider, useLenis } from './hooks/useLenis.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { CatalogProvider } from './context/CatalogContext.jsx';
 import Announcement from './components/Announcement/Announcement.jsx';
 import Navbar from './components/Navbar/Navbar.jsx';
 import CartDrawer from './components/CartDrawer/CartDrawer.jsx';
@@ -44,6 +47,9 @@ import Policy from './pages/Info/Policy.jsx';
 import NotFound from './pages/Info/NotFound.jsx';
 import { JournalList, JournalPost } from './pages/Journal/Journal.jsx';
 
+// The admin panel is a separate bundle: shoppers never download its code.
+const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
+
 /* Jump to the top whenever the page (pathname) changes, unless the URL has a
    #hash (Home handles those itself). Uses Lenis when it's running. */
 function ScrollToTop() {
@@ -62,12 +68,28 @@ function ScrollToTop() {
 export default function App() {
   return (
     <BrowserRouter>
+      <Routes>
+        {/* Admin panel: own layout, no store navbar / cart / smooth scroll. */}
+        <Route path="/admin/*" element={<Suspense fallback={<div className="admin-boot" />}><AdminApp /></Suspense>} />
+        {/* Everything else is the storefront. */}
+        <Route path="*" element={<Store />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+/* The storefront: providers, store chrome and the shop pages. */
+function Store() {
+  return (
+    <>
       {/* SmoothScrollProvider starts Lenis once for the whole app and shares the
           instance (for scrollTo + scroll velocity) with any component that needs it. */}
       <SmoothScrollProvider>
         {/* AuthProvider: who is signed in (Google sign-in, session cookie). */}
         {/* CartProvider: shared cart (saved in localStorage) + the drawer state. */}
         <AuthProvider>
+        {/* CatalogProvider: live products + categories (managed in /admin). */}
+        <CatalogProvider>
         <CartProvider>
         <ScrollToTop />
         <Announcement />
@@ -97,8 +119,9 @@ export default function App() {
         </Routes>
         <WhatsAppButton />
         </CartProvider>
+        </CatalogProvider>
         </AuthProvider>
       </SmoothScrollProvider>
-    </BrowserRouter>
+    </>
   );
 }

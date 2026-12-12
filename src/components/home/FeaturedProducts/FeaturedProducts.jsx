@@ -19,13 +19,14 @@ import { Link } from 'react-router-dom';
 import { useScroll, useTransform } from 'motion/react';
 import { SectionLabel, MaskWords, Reveal, Magnetic } from '../../shared/motionKit.jsx';
 import ProductCard from '../../shop/ProductCard.jsx';
-import { PRODUCTS } from '../../../data/homeContent.js';
+import { useCatalog } from '../../../context/CatalogContext.jsx'; // featured = admin "Featured" switch
 import './FeaturedProducts.css';
 
 /* =============================================================================
    SECTION
    ============================================================================= */
 export default function FeaturedProducts() {
+  const { featured: PRODUCTS } = useCatalog();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   // Even columns (2nd, 4th) drift a bit slower than odd ones: layered grid.
@@ -47,7 +48,7 @@ export default function FeaturedProducts() {
 
         <div className="featured__grid">
           {PRODUCTS.map((p, i) => (
-            <ProductCard key={p.id} product={p} index={i} lag={i % 2 ? lagEven : lagOdd} />
+            <ProductCard key={p.slug} product={p} index={i} lag={i % 2 ? lagEven : lagOdd} />
           ))}
         </div>
 

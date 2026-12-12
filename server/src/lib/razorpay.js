@@ -32,3 +32,48 @@ export function verifySignature({ orderId, paymentId, signature }) {
   const b = Buffer.from(String(signature));
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+
+// -----------------------------------------------------------------------------
+// Admin-side Razorpay calls (used by the admin panel's Payments section).
+// -----------------------------------------------------------------------------
+
+/* Small helper for authenticated Razorpay REST calls. */
+async function rzp(path, { method = 'GET', body } = {}) {
+  const auth = Buffer.from(`${config.razorpayKeyId}:${config.razorpayKeySecret}`).toString('base64');
+  const res = await fetch(`https://api.razorpay.com/v1${path}`, {
+    method,
+    headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Razorpay: ${data?.error?.description || res.status}`);
+  return data;
+}
+
+/** Live details of one payment (method, status, bank, fee...). */
+export const fetchPayment = (paymentId) => rzp(`/payments/${encodeURIComponent(paymentId)}`);
+
+/**
+ * Refund a captured payment. amountRupees omitted = full refund.
+ * Docs: https://razorpay.com/docs/api/refunds/create-normal/
+ */
+export const refundPayment = (paymentId, amountRupees, notes = {}) =>
+  rzp(`/payments/${encodeURIComponent(paymentId)}/refund`, {
+    method: 'POST',
+    body: { ...(amountRupees ? { amount: Math.round(amountRupees * 100) } : {}), speed: 'normal', notes },
+  });
+
+/** true when the test keys are in use (key id starts with rzp_test_). */
+export const razorpayTestMode = () => config.razorpayKeyId.startsWith('rzp_test_');
+
+/**
+ * Webhook signature check. Razorpay signs the RAW request body with the
+ * webhook secret (Dashboard > Webhooks). rawBody must be the exact bytes.
+ */
+export function verifyWebhook(rawBody, signature) {
+  if (!config.razorpayWebhookSecret || !signature) return false;
+  const expected = crypto.createHmac('sha256', config.razorpayWebhookSecret).update(rawBody).digest('hex');
+  const a = Buffer.from(expected);
+  const b = Buffer.from(String(signature));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}

@@ -23,13 +23,13 @@ const shortName = (full) => {
 
 router.get('/latest', async (req, res, next) => {
   try {
-    const list = await Review.find({ rating: { $gte: 4 } }).sort({ createdAt: -1 }).limit(8);
-    return res.json({
-      reviews: list.map((r) => {
-        const p = productBySlug(r.product);
-        return { ...r.toPublic(), productName: p?.name, productImg: p?.img };
-      }),
-    });
+    // hidden: true = hidden by staff in the admin panel (Reviews page)
+    const list = await Review.find({ rating: { $gte: 4 }, hidden: { $ne: true } }).sort({ createdAt: -1 }).limit(8);
+    const reviews = await Promise.all(list.map(async (r) => {
+      const p = await productBySlug(r.product);
+      return { ...r.toPublic(), productName: p?.name, productImg: p?.img };
+    }));
+    return res.json({ reviews });
   } catch (err) {
     return next(err);
   }
@@ -38,8 +38,8 @@ router.get('/latest', async (req, res, next) => {
 router.get('/', async (req, res, next) => {
   try {
     const slug = str(req.query.product, 120);
-    if (!productBySlug(slug)) return res.status(404).json({ error: 'Unknown product' });
-    const list = await Review.find({ product: slug }).sort({ createdAt: -1 }).limit(50);
+    if (!(await productBySlug(slug))) return res.status(404).json({ error: 'Unknown product' });
+    const list = await Review.find({ product: slug, hidden: { $ne: true } }).sort({ createdAt: -1 }).limit(50);
     return res.json({ reviews: list.map((r) => r.toPublic()) });
   } catch (err) {
     return next(err);
@@ -54,7 +54,7 @@ router.post('/', rateLimit({ windowMs: 10 * 60_000, max: 10 }), requireAuth, asy
     const title = str(b.title, 80);
     const body = str(b.body, 1000);
     const v = checker();
-    v.need('product', !!productBySlug(slug), 'Unknown product.');
+    v.need('product', !!(await productBySlug(slug)), 'Unknown product.');
     v.need('rating', rating >= 1 && rating <= 5, 'Please choose 1 to 5 stars.');
     v.need('title', title.length >= 2, 'Please add a short title.');
     if (!v.ok) return v.fail(res);

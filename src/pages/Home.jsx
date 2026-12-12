@@ -31,9 +31,10 @@ import Corporate from '../components/home/Corporate/Corporate.jsx';
 import Impact from '../components/home/Impact/Impact.jsx';
 import ReviewsStrip from '../components/home/ReviewsStrip/ReviewsStrip.jsx';
 import Footer from '../components/Footer/Footer.jsx';
-import { CATEGORIES } from '../data/heroContent.js';
+import { useCatalog } from '../context/CatalogContext.jsx'; // categories from the admin panel
 
 export default function Home() {
+  const { categories: CATEGORIES } = useCatalog();
   const { hash } = useLocation();
   const lenis = useLenis();
 

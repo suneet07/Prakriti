@@ -11,7 +11,7 @@ import Footer from '../../components/Footer/Footer.jsx';
 import ProductCard from '../../components/shop/ProductCard.jsx';
 import NotFound from '../Info/NotFound.jsx';
 import { POSTS } from '../../data/journal.js';
-import { PRODUCTS } from '../../data/products.js';
+import { useCatalog } from '../../context/CatalogContext.jsx'; // live, admin-managed catalogue
 import './Journal.css';
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -66,10 +66,11 @@ export function JournalPost() {
   const { slug } = useParams();
   const reduce = useReducedMotion();
   const post = POSTS.find((p) => p.slug === slug);
+  const { bySlug } = useCatalog();
   useEffect(() => { if (post) document.title = `${post.title} | Prakritik`; }, [post]);
   if (!post) return <NotFound />;
 
-  const gifts = post.products.map((s) => PRODUCTS.find((p) => p.slug === s)).filter(Boolean);
+  const gifts = post.products.map((s) => bySlug.get(s)).filter(Boolean);
   const others = SORTED.filter((p) => p.slug !== post.slug).slice(0, 2);
 
   return (

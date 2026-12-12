@@ -66,18 +66,57 @@ API: `POST /api/auth/google`, `GET /api/auth/me`, `POST /api/auth/logout`, `GET 
 Pages: `/shop`, `/product/:slug`, `/checkout`, `/order/:number`, `/track-order`,
 `/account/orders`, `/corporate-orders`, `/contact`, `/faqs`, policy pages, `/journal`.
 
-- Catalogue: `src/data/products.js`. Money rules (₹999 free delivery, else ₹79, prices incl. 18% GST):
+- Catalogue: lives in MongoDB (`products`, `categories`). On first start the server copies
+  `src/data/products.js` into Mongo; after that edit products in the admin panel. The store reads
+  `GET /api/catalog` and falls back to the static file if the API is down. Money rules (₹999 free delivery, else ₹79, prices incl. 18% GST):
   `src/lib/pricing.js`. The server imports both files, so it re-prices every order itself.
 - Orders, corporate quotes, contact messages and reviews are saved in MongoDB through
   `server/src/routes/` (orders.js, quotes.js, contact.js, reviews.js).
 - Payments: Cash on Delivery works out of the box. For online payment add Razorpay **test** keys
   (`rzp_test_...`) to `server/.env` as `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`; the checkout then
   shows "Pay online". Payments are confirmed only after the server checks Razorpay's signature.
-- Order status (placed, confirmed, shipped, delivered) is changed in the database for now; there is no
-  admin screen yet.
+- Order status (placed, confirmed, packed, shipped, delivered) is changed in the admin panel.
 - Policy and FAQ text in `src/data/pages.js` is a **draft**: have it reviewed before launch.
 - Hosting: the app uses real URLs (`/shop`, `/product/...`), so the host must send unknown paths to
   `index.html` (SPA fallback).
+
+## Admin panel (`/admin`)
+
+Staff sign in at `/admin/login`. Login is **session based** (not JWT): the server keeps the session in
+MongoDB (`admin_sessions`) and the browser only holds an httpOnly cookie, `prk_admin.sid`.
+Every screen talks to `/api/admin/*` with AJAX (fetch) calls, no page reloads.
+
+**First login.** Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` in `server/.env` before the first
+start. If there are no staff yet, the server creates that person as **Super Admin**. Change the password
+from the profile menu afterwards; the env values are not used again.
+
+**Roles (RBAC).** Permissions are `module.action` (for example `orders.update_status`,
+`payments.refund`). Built-in roles: Super Admin (everything, locked), Admin, Order Manager, Catalogue
+Manager, Support, Viewer. Make your own under *Roles & permissions*. The server checks the permission on
+every call (`server/src/middleware/adminSession.js`), the UI only hides what you can't use.
+
+**Screens.** Dashboard, Orders (status, notes, address, refunds, Shiprocket, printable GST invoice,
+CSV export), Products (inline price/stock edit, photos upload, recycle bin), Categories, Customers,
+Enquiries (contact + corporate quotes), Reviews (hide/show), Reports, Staff, Roles, Settings, Activity log.
+
+**Security.** Sessions expire after `ADMIN_SESSION_HOURS` (default 8) without activity, "keep me signed
+in" makes it 7 days. 5 wrong passwords lock the account for 15 minutes. Changing data needs the
+`X-Requested-With: XMLHttpRequest` header (blocks cross-site form posts). Set your own `SESSION_SECRET`.
+
+**Razorpay.** Put test keys in `server/.env`. Admin can see the live payment from Razorpay and refund
+(full or part). For the webhook, add `https://<your-domain>/api/webhooks/razorpay` in the Razorpay
+dashboard with events `payment.captured`, `payment.failed`, `refund.processed`, and copy its secret
+to `RAZORPAY_WEBHOOK_SECRET`.
+
+**Shiprocket.** Without `SHIPROCKET_EMAIL` / `SHIPROCKET_PASSWORD` the panel runs in **mock mode**
+(fake AWB, label, tracking) so the flow can be tried. With an API user from Shiprocket
+(Settings > API > Create an API user) it creates real shipments: create order, pick courier / AWB,
+schedule pickup, label, manifest, tracking, cancel. `SHIPROCKET_PICKUP_LOCATION` must match the pickup
+address name in Shiprocket. Tracking webhook: `/api/webhooks/shiprocket` with header token
+`SHIPROCKET_WEBHOOK_TOKEN`.
+
+**Uploads.** Product photos go to `server/uploads` (Docker: the `prakritik-uploads` volume) and are
+served at `/uploads/...`.
 
 ## Swapping placeholders
 
