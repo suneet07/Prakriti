@@ -23,7 +23,7 @@
 // handlers just wait ~1s (fakeRequest) so the loading/success states can be seen.
 // -----------------------------------------------------------------------------
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../../context/AuthContext.jsx';
 import {
@@ -315,7 +315,7 @@ function GoogleButtonView({ variants, busy, error, onClick }) {
 
 /* Live version: only mounted when a client ID exists, because Google's script
    throws (and blanks the page) if useGoogleLogin runs with an empty ID. */
-function GoogleButtonLive({ variants }) {
+function GoogleButtonLive({ variants, nextUrl }) {
   const { signInWithGoogleCode } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -328,7 +328,7 @@ function GoogleButtonLive({ variants }) {
     onSuccess: async ({ code }) => {
       try {
         await signInWithGoogleCode(code);
-        navigate('/');
+        navigate(nextUrl, { replace: true });
       } catch (err) {
         setError(err.message);
         setBusy(false);
@@ -360,8 +360,11 @@ export default function Login() {
   const reduce = useReducedMotion();
   const { user, signInWithPassword } = useAuth();
   const goTo = useNavigate();
-  // Already signed in (or just signed in with Google)? Nothing to do here: go home.
-  useEffect(() => { if (user) goTo('/', { replace: true }); }, [user, goTo]);
+  const [params] = useSearchParams();
+  const rawNext = params.get('next') || '/';
+  const nextUrl = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
+  // Already signed in (or just signed in with Google)? Return to destination.
+  useEffect(() => { if (user) goTo(nextUrl, { replace: true }); }, [user, goTo, nextUrl]);
 
   const [mode, setMode] = useState('password'); // 'password' | 'otp'
   const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'success'
@@ -410,7 +413,7 @@ export default function Login() {
     try {
       await signInWithPassword({ identifier: id, password });
       setStatus('success');
-      goTo('/');
+      goTo(nextUrl, { replace: true });
     } catch (err) {
       setStatus('idle');
       setNotice(err.message || 'Incorrect email/mobile or password.');
@@ -621,10 +624,10 @@ export default function Login() {
             <motion.div className="divider" variants={item}><span>or</span></motion.div>
 
             {/* Real Google sign-in: see <GoogleButton> above and server/src/routes/auth.js */}
-            <GoogleButton variants={item} />
+            <GoogleButton variants={item} nextUrl={nextUrl} />
 
             <motion.p className="login__switch" variants={item}>
-              New to Prakritik? <Link className="link link--strong" to="/register">Create an account</Link>
+              New to Prakritik? <Link className="link link--strong" to={nextUrl !== '/' ? `/register?next=${encodeURIComponent(nextUrl)}` : '/register'}>Create an account</Link>
             </motion.p>
 
             <motion.p className="login__legal" variants={item}>

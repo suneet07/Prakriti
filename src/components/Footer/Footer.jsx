@@ -19,9 +19,18 @@ import { Link } from 'react-router-dom';
 import { useLenis } from '../../hooks/useLenis.jsx';
 import { EASE } from '../shared/motionKit.jsx';
 import { FOOTER } from '../../data/homeContent.js';
+import { useSite } from '../../context/SiteContext.jsx';
 import './Footer.css';
 
+const MENU_COLS = [
+  ['footer_shop', 'Shop'],
+  ['footer_service', 'Help'],
+  ['footer_others', 'Legal'],
+  ['footer_sitemap', 'More'],
+];
+
 export default function Footer() {
+  const { site } = useSite();
   const reduce = useReducedMotion();
   const lenis = useLenis();
   const ref = useRef(null);
@@ -44,13 +53,32 @@ export default function Footer() {
   };
   const toTop = () => (lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-  const letters = 'Prakritik'.split('');
+  const letters = (site?.settings?.general?.siteName || 'Prakritik').split('');
+  const hf = site?.settings?.headerFooter;
+  const ct = site?.settings?.contact;
+  const menuCols = MENU_COLS
+    .map(([key, title]) => ({
+      title,
+      links: (site?.menus?.[key] || []).map((m) => ({ label: m.title, href: m.url })),
+    }))
+    .filter((c) => c.links.length > 0);
+  const columns = menuCols.length >= 2 ? menuCols : FOOTER.columns;
+  const socials = ct
+    ? [
+        ['Instagram', ct.instagram],
+        ['Facebook', ct.facebook],
+        ['YouTube', ct.youtube],
+        ['LinkedIn', ct.linkedin],
+        ['Twitter', ct.twitter],
+        ['Pinterest', ct.pinterest],
+      ].filter(([, url]) => url)
+    : [];
 
   return (
     <footer ref={ref} className="footer">
       <motion.div className="container footer__inner" style={reduce ? undefined : { y: innerY }}>
         {/* ---------- Wordmark (first, above the menus) ---------- */}
-        <p ref={markRef} className="footer__mark" aria-label="Prakritik">
+        <p ref={markRef} className="footer__mark" aria-label={site?.settings?.general?.siteName || 'Prakritik'}>
           {letters.map((ch, i) => (
             <span className="footer__mark-m" key={i} aria-hidden="true">
               <motion.span
@@ -66,13 +94,21 @@ export default function Footer() {
 
         {/* ---------- Top: tagline + link columns ---------- */}
         <div className="footer__top">
-          <p className="footer__tagline">
-            Products with Purpose.<br />
-            <span>Livelihoods with Dignity.</span>
-          </p>
+          <div>
+            <p className="footer__tagline">
+              {hf?.footerAbout ? hf.footerAbout : <>Products with Purpose.<br /><span>Livelihoods with Dignity.</span></>}
+            </p>
+            {(ct?.phone || ct?.email || socials.length > 0) && (
+              <p style={{ marginTop: 14, fontSize: 13.5, opacity: 0.8, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
+                {ct?.phone && <a href={`tel:${ct.phone}`}>{ct.phone}</a>}
+                {ct?.email && <a href={`mailto:${ct.email}`}>{ct.email}</a>}
+                {socials.map(([label, url]) => <a key={label} href={url} target="_blank" rel="noreferrer">{label}</a>)}
+              </p>
+            )}
+          </div>
 
           <nav className="footer__cols" aria-label="Footer">
-            {FOOTER.columns.map((col) => (
+            {columns.map((col) => (
               <div key={col.title} className="footer__col">
                 <p className="footer__col-title">{col.title}</p>
                 <ul>
@@ -94,7 +130,7 @@ export default function Footer() {
         {/* ---------- Bottom bar ---------- */}
         <div className="footer__bottom">
           <p>{FOOTER.initiative}</p>
-          <p>© {new Date().getFullYear()} Prakritik. All rights reserved.</p>
+          <p>{hf?.copyright || `© ${new Date().getFullYear()} Prakritik. All rights reserved.`}</p>
           <button type="button" className="footer__top-btn" onClick={toTop}>
             Back to top
             <svg viewBox="0 0 20 20" aria-hidden="true">

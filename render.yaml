@@ -1,0 +1,29 @@
+# render.yaml — Render Blueprint for the Prakritik Express API
+# Deploy from GitHub: Render Dashboard > New > Blueprint > select this repo.
+services:
+  - type: web
+    name: prakritik-api
+    runtime: node
+    plan: free
+    buildCommand: cd server && npm install
+    startCommand: cd server && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false # Paste your MongoDB Atlas connection string in Render
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SECRETS_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@prakritik.in
+      - key: ADMIN_PASSWORD
+        sync: false # Set your initial Super Admin password in Render
+      - key: ADMIN_NAME
+        value: Store Owner
+      - key: SHIPROCKET_MOCK
+        value: "true"

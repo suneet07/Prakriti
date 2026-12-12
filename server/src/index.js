@@ -1,31 +1,27 @@
 // server/src/index.js
 // -----------------------------------------------------------------------------
-// Prakritik API server (the "E" + "N" of MERN), port 5000 by default.
+// Prakritik API server entry point (Express + MongoDB), port 5000 by default.
 //
-// In development the React app (Vite, port 5173) proxies every /api request
-// here (see vite.config.js), so browser and API share one origin and the
-// session cookie just works, no CORS setup needed.
-//
-// Run:  cd server  ->  npm install  ->  copy .env.example to .env  ->  npm run dev
+// Folder layout:
+//   routes/       thin Express routers (paths + middleware -> controllers)
+//   controllers/  request handlers (public + controllers/admin/)
+//   services/     domain & external integrations (catalog, Razorpay, Shiprocket, mail, coupons)
+//   models/       Mongoose schemas
+//   middleware/   sessions, RBAC guards, rate limiter
+//   lib/          pure utilities (validation, CRUD factory, RBAC definitions, seed)
 // -----------------------------------------------------------------------------
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import { config, UPLOAD_DIR } from './config.js';
-import authRoutes from './routes/auth.js';
-import orderRoutes from './routes/orders.js';
-import quoteRoutes from './routes/quotes.js';
-import contactRoutes from './routes/contact.js';
-import reviewRoutes from './routes/reviews.js';
-import catalogRoutes from './routes/catalog.js';
 import webhookRoutes from './routes/webhooks.js';
-import adminRoutes from './routes/admin/index.js';
+import apiRoutes from './routes/index.js';
+import { seoFiles } from './routes/site.js';
 import { User } from './models/User.js';
-import { razorpayEnabled } from './lib/razorpay.js';
+import { razorpayEnabled } from './services/razorpay.js';
 import { getSettings, pricingRules } from './models/Setting.js';
 import { seed } from './lib/seed.js';
-import siteRoutes, { seoFiles } from './routes/site.js';
-import { applyRuntimeConfig } from './lib/runtimeConfig.js';
+import { applyRuntimeConfig } from './services/runtimeConfig.js';
 
 if (config.missing.length) {
   console.error(`\n[config] Missing in server/.env: ${config.missing.join(', ')}`);
@@ -35,30 +31,28 @@ if (config.missing.length) {
 
 const app = express();
 app.disable('x-powered-by');
-// Webhooks first: they need the RAW body to check signatures, so they must
-// come before express.json() (which would parse the body away).
+
+// Webhooks first: Razorpay needs the RAW body to verify HMAC signatures.
 app.use('/api/webhooks', webhookRoutes);
-// Admin saves can be bigger (blog posts and pages are rich HTML).
+
+// JSON parsing (admin saves can be bigger for rich HTML blog/CMS pages).
 app.use('/api/admin', express.json({ limit: '1mb' }));
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 
-// One line per API call in the terminal (method, path, status, time) to make debugging easy.
+// One line per API call in the terminal (method, path, status, duration).
 app.use('/api', (req, res, next) => {
   const t = Date.now();
   res.on('finish', () => console.log(`[api] ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - t}ms`));
   next();
 });
 
-// Behind a proxy in production (for correct client IPs in the rate limiter).
 if (config.isProd) app.set('trust proxy', 1);
 
-// Uploaded product photos (admin panel > Products). Random file names, images only.
+// Uploaded media (images / icons / videos) served statically.
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true, index: false }));
 
-// What the checkout can offer and the money rules it must use (no secrets).
-// Razorpay needs keys AND the switch on in Admin > Payment methods; COD, GST,
-// delivery fees and express delivery are all set in the admin panel.
+// Public checkout configuration & shared pricing rules (no secrets).
 app.get('/api/config', async (req, res) => {
   let s = null;
   if (mongoose.connection.readyState === 1) s = await getSettings().catch(() => null);
@@ -73,15 +67,15 @@ app.get('/api/config', async (req, res) => {
   });
 });
 
-// robots.txt + sitemap.xml, built from Admin > SEO settings and live content.
+// Dynamic /robots.txt and /sitemap.xml from Admin > SEO settings.
 app.use(seoFiles);
 
-// Quick check that the API (and the database) are up.
+// Health check.
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' });
 });
 
-// Database must be connected for anything below this line.
+// Require DB connection for all API routes below.
 app.use('/api', (req, res, next) => {
   if (mongoose.connection.readyState !== 1) {
     return res.status(503).json({ error: 'Database is not connected yet. Please try again shortly.' });
@@ -89,26 +83,19 @@ app.use('/api', (req, res, next) => {
   return next();
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/orders', orderRoutes);
-app.use('/api/quotes', quoteRoutes);
-app.use('/api/contact', contactRoutes);
-app.use('/api/reviews', reviewRoutes);
-app.use('/api/catalog', catalogRoutes);
-app.use('/api/site', siteRoutes); // public storefront content (menus, banners, CMS, blog, coupons, RFQ)
-app.use('/api/admin', adminRoutes); // admin panel (session login + RBAC), see routes/admin/index.js
+// Mount all public & admin API routes.
+app.use('/api', apiRoutes);
 
 // Unknown /api routes.
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
-// Last-resort error handler: log it, never leak details to the browser.
+// Last-resort error handler.
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
   console.error('[server]', err);
   res.status(500).json({ error: 'Something went wrong' });
 });
 
-// Start listening right away; connect to MongoDB in the background.
 app.listen(config.port, () => {
   console.log(`[server] API on http://localhost:${config.port}`);
 });
@@ -118,9 +105,7 @@ mongoose
   .then(async () => {
     console.log('[db] MongoDB connected');
     await User.syncIndexes().catch((err) => console.warn('[db] User index sync warning:', err.message));
-    // Roles, first admin and the catalogue (only fills in what's missing).
     await seed().catch((err) => console.error('[seed] failed:', err.message));
-    // API keys saved in the admin panel override .env (see lib/runtimeConfig.js).
     await applyRuntimeConfig();
   })
   .catch((err) => console.error('[db] MongoDB connection failed:', err.message));

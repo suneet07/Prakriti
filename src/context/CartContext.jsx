@@ -13,6 +13,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { MAX_QTY_PER_ITEM, totalsFor } from '../lib/pricing.js';
 import { useCatalog } from './CatalogContext.jsx';
+import { useSite } from './SiteContext.jsx';
 
 const STORAGE_KEY = 'prk_cart';
 
@@ -34,6 +35,7 @@ function loadCart() {
 
 export function CartProvider({ children }) {
   const { bySlug: BY_SLUG } = useCatalog(); // live products (admin-managed)
+  const { rules } = useSite();
   const [items, setItems] = useState(loadCart);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [lastAdded, setLastAdded] = useState(null); // for the "Added" flash in the drawer
@@ -77,12 +79,12 @@ export function CartProvider({ children }) {
     const lines = items
       .map((l) => ({ ...l, product: BY_SLUG.get(l.slug) }))
       .filter((l) => l.product)
-      .map((l) => ({ ...l, price: l.product.price, lineTotal: l.product.price * l.qty }));
+      .map((l) => ({ ...l, price: l.product.price, gstRate: l.product.gstRate, lineTotal: l.product.price * l.qty }));
     return {
       items,
       lines,
       count: items.reduce((n, l) => n + l.qty, 0),
-      totals: totalsFor(lines),
+      totals: totalsFor(lines, rules),
       addItem,
       setQty,
       removeItem,
@@ -92,7 +94,7 @@ export function CartProvider({ children }) {
       openCart: () => setDrawerOpen(true),
       closeCart: () => setDrawerOpen(false),
     };
-  }, [items, addItem, setQty, removeItem, clear, lastAdded, drawerOpen, BY_SLUG]);
+  }, [items, addItem, setQty, removeItem, clear, lastAdded, drawerOpen, BY_SLUG, rules]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

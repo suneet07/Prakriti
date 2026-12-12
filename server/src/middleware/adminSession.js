@@ -31,6 +31,7 @@ export function adminSession() {
   return session({
     name: ADMIN_COOKIE,
     secret: config.sessionSecret,
+    proxy: config.isProd,       // trust Render/reverse-proxy TLS so Secure cookies are set
     resave: false,              // don't re-save unchanged sessions
     saveUninitialized: false,   // no session (and no cookie) until someone signs in
     rolling: true,              // every request pushes the expiry forward

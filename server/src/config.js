@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 dotenv.config({ quiet: true });
 
-const required = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'MONGO_URI', 'JWT_SECRET'];
+const required = ['MONGO_URI', 'JWT_SECRET'];
 const missing = required.filter((k) => !process.env[k]);
 
 export const config = {

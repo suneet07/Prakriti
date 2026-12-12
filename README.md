@@ -136,3 +136,25 @@ served at `/uploads/...`.
 - `@fontsource-variable/bricolage-grotesque`, `@fontsource-variable/hanken-grotesk`: self-hosted fonts
 
 All motion switches off when the visitor's OS has "reduce motion" turned on.
+
+---
+
+## Admin Dashboard (`/admin`)
+
+Session-based (`express-session` + `connect-mongo`, httpOnly cookie `prk_admin.sid`) admin panel styled in the storefront's light paper/sage theme (with dark mode toggle), full RBAC, AJAX writes (`X-Requested-With: XMLHttpRequest`), Razorpay payments/refunds, and Shiprocket shipping.
+
+### Sections
+- **Dashboard**: KPI strip with sparklines, revenue chart (7/30/90 days), order pipeline, payment split, recent orders, best sellers, low stock, inbox.
+- **Orders & Sales**: Orders list + detail (pipeline status, Razorpay live details & refunds, Shiprocket courier rates / AWB / pickup / label / manifest / tracking, GST tax invoice with CGST+SGST / IGST, internal notes), RFQ Quotations.
+- **Catalog & Inventory**: Products (inline price/stock/live edits, full editor with rich description, GST slabs, specs, custom options, FAQs, attributes, SEO panel, RFQ product type, Excel export/template/import), Categories (with image & SEO), Attributes & Variations.
+- **Marketing & SEO**: Coupons & Discounts, Customer Reviews, Google Reviews widget, SEO Engine (score + issue audit), Website Health scanner, Fixed-Page SEO, SEO Settings & code injection, Corporate & Contact Enquiries.
+- **Storefront & Content**: Home Banners, Branding & Logos (+ Home Promo block), Menus (header & footer), Header & Footer Content, Social & Contact, CMS / Policy Pages, Blog Posts & Categories, Partners, Team Members.
+- **Reports & System**: Reports & Analytics, General / Currency / GST / Payment / Shipping / Credentials & SMTP Settings, Notifications, Staff, Roles & Permissions (RBAC), Activity Log, Recycle Bin (soft delete + restore / Super Admin purge).
+
+### RBAC Permissions
+Permissions follow `module.action` (`server/src/lib/rbac.js`) across: `dashboard`, `orders`, `payments`, `shipping`, `products`, `categories`, `attributes`, `quotations`, `customers`, `coupons`, `reviews`, `google_reviews`, `enquiries`, `seo`, `content`, `blog`, `reports`, `settings`, `credentials`, `staff`, `roles`, `activity`, `notifications`, `trash`. Built-in roles: `super_admin`, `manager`, `fulfillment`, `content_editor`, `support`.
+
+### Product Excel Import / Export
+- **Export**: `GET /api/admin/products/export.xlsx` downloads the full catalogue.
+- **Template**: `GET /api/admin/products/template.xlsx` downloads an empty sheet with an example row and column guide.
+- **Import**: `POST /api/admin/products/import` (multipart `file`) matches existing rows by `SKU` (then `Slug`) to update, or creates new rows as drafts. Columns: `SKU`, `Name`, `Slug`, `Category slug`, `Price`, `MRP`, `Stock`, `Low stock at`, `GST %`, `Weight kg`, `Status`, `Type (sell/quotation)`, `Featured (yes/no)`, `Short description`, `Image URL`, `Tags`, `SEO title`, `SEO description`.

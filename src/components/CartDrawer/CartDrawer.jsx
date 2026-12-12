@@ -11,14 +11,18 @@ import { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCart } from '../../context/CartContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useSite } from '../../context/SiteContext.jsx';
 import { useLenis } from '../../hooks/useLenis.jsx';
-import { SHIPPING, rupees } from '../../lib/pricing.js';
+import { rupees } from '../../lib/pricing.js';
 import './CartDrawer.css';
 
 const EASE = [0.22, 1, 0.36, 1];
 
 export default function CartDrawer() {
   const { lines, count, totals, drawerOpen, closeCart, setQty, removeItem } = useCart();
+  const { user } = useAuth();
+  const { rules } = useSite();
   const lenis = useLenis();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -40,8 +44,9 @@ export default function CartDrawer() {
   // Close when the page changes (e.g. clicking a product name inside).
   useEffect(() => { closeCart(); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const toFree = Math.max(0, SHIPPING.freeAbove - totals.subtotal);
-  const freePct = Math.min(100, (totals.subtotal / SHIPPING.freeAbove) * 100);
+  const freeAbove = rules.freeAbove || 0;
+  const toFree = Math.max(0, freeAbove - totals.subtotal);
+  const freePct = freeAbove > 0 ? Math.min(100, (totals.subtotal / freeAbove) * 100) : 100;
 
   return (
     <AnimatePresence>
@@ -129,11 +134,17 @@ export default function CartDrawer() {
                   <dl className="sumlist">
                     <div><dt>Subtotal</dt><dd>{rupees(totals.subtotal)}</dd></div>
                     <div><dt>Delivery</dt><dd>{totals.shipping ? rupees(totals.shipping) : 'Free'}</dd></div>
+                    {totals.taxMode === 'exclusive' && totals.gst > 0 && <div><dt>GST</dt><dd>{rupees(totals.gst)}</dd></div>}
                     <div className="sumlist__total"><dt>Total</dt><dd>{rupees(totals.total)}</dd></div>
                   </dl>
-                  <p className="cdrawer__tax">Includes {rupees(totals.gst)} GST.</p>
-                  <button type="button" className="sbtn sbtn--solid sbtn--block" onClick={() => { closeCart(); navigate('/checkout'); }}>
-                    Checkout
+                  {totals.taxMode === 'inclusive' && totals.gst > 0 && <p className="cdrawer__tax">Includes {rupees(totals.gst)} GST.</p>}
+                  {!user && <p className="cdrawer__tax">Sign in required to place an order.</p>}
+                  <button
+                    type="button"
+                    className="sbtn sbtn--solid sbtn--block"
+                    onClick={() => { closeCart(); navigate(user ? '/checkout' : '/login?next=/checkout'); }}
+                  >
+                    {user ? 'Checkout' : 'Sign in to order'}
                   </button>
                   <button type="button" className="cdrawer__keep" onClick={closeCart}>Keep shopping</button>
                 </footer>

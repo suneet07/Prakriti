@@ -19,8 +19,11 @@ export default defineConfig({
     proxy: {
       // Every request to /api/* goes to the Node/Express backend in dev.
       '/api': 'http://localhost:5000',
-      // Product photos uploaded from the admin panel are saved by the API.
+      // Media uploaded from the admin panel is saved by the API.
       '/uploads': 'http://localhost:5000',
+      // Dynamic SEO files served by the API.
+      '/robots.txt': 'http://localhost:5000',
+      '/sitemap.xml': 'http://localhost:5000',
     },
   },
 });

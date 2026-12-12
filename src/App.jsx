@@ -27,6 +27,8 @@ import { SmoothScrollProvider, useLenis } from './hooks/useLenis.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { CatalogProvider } from './context/CatalogContext.jsx';
+import { SiteProvider } from './context/SiteContext.jsx';
+import { useSeo } from './hooks/useSeo.js';
 import Announcement from './components/Announcement/Announcement.jsx';
 import Navbar from './components/Navbar/Navbar.jsx';
 import CartDrawer from './components/CartDrawer/CartDrawer.jsx';
@@ -44,6 +46,7 @@ import CorporateOrders from './pages/Corporate/CorporateOrders.jsx';
 import Contact from './pages/Info/Contact.jsx';
 import Faqs from './pages/Info/Faqs.jsx';
 import Policy from './pages/Info/Policy.jsx';
+import CmsPage from './pages/Info/CmsPage.jsx';
 import NotFound from './pages/Info/NotFound.jsx';
 import { JournalList, JournalPost } from './pages/Journal/Journal.jsx';
 
@@ -55,12 +58,11 @@ const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   const lenis = useLenis();
+  useSeo({ path: pathname });
   useEffect(() => {
     if (hash) return;
     if (lenis) lenis.scrollTo(0, { immediate: true });
     else window.scrollTo(0, 0);
-    // Pages set their own titles; reset for those that don't (home, login).
-    if (pathname === '/' || pathname === '/login') document.title = 'Prakritik | Products with Purpose';
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
@@ -87,6 +89,7 @@ function Store() {
       <SmoothScrollProvider>
         {/* AuthProvider: who is signed in (Google sign-in, session cookie). */}
         {/* CartProvider: shared cart (saved in localStorage) + the drawer state. */}
+        <SiteProvider>
         <AuthProvider>
         {/* CatalogProvider: live products + categories (managed in /admin). */}
         <CatalogProvider>
@@ -113,6 +116,7 @@ function Store() {
           <Route path="/returns-refunds" element={<Policy page="returns-refunds" />} />
           <Route path="/privacy-policy" element={<Policy page="privacy-policy" />} />
           <Route path="/terms" element={<Policy page="terms" />} />
+          <Route path="/pages/:slug" element={<CmsPage />} />
           <Route path="/journal" element={<JournalList />} />
           <Route path="/journal/:slug" element={<JournalPost />} />
           <Route path="*" element={<NotFound />} />
@@ -121,6 +125,7 @@ function Store() {
         </CartProvider>
         </CatalogProvider>
         </AuthProvider>
+        </SiteProvider>
       </SmoothScrollProvider>
     </>
   );
