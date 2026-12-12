@@ -12,10 +12,11 @@ import { logActivity } from '../../models/Activity.js';
 import { can } from '../../middleware/adminSession.js';
 import { str } from '../../lib/validate.js';
 import { slugify } from './products.js';
+import { cleanSeo } from '../../../../src/lib/seo.js';
 
 const router = Router();
 
-const pub = (c, count = 0) => ({ id: c._id, slug: c.slug, name: c.name, description: c.description, active: c.active, sortOrder: c.sortOrder, count });
+const pub = (c, count = 0) => ({ id: c._id, slug: c.slug, name: c.name, description: c.description, active: c.active, sortOrder: c.sortOrder, image: c.image || '', seo: c.seo || {}, count });
 
 router.get('/', can('categories.view'), async (req, res, next) => {
   try {
@@ -37,7 +38,7 @@ async function read(b, currentId) {
   if (name.length < 2) return { error: 'Name needs at least 2 characters.' };
   if (slug.length < 2) return { error: 'Slug needs at least 2 characters.' };
   if (await Category.findOne({ slug, ...(currentId ? { _id: { $ne: currentId } } : {}) })) return { error: 'Another category already uses this slug.' };
-  return { data: { name, slug, description: str(b.description, 300), active: b.active !== false, sortOrder: Math.floor(Number(b.sortOrder) || 0) } };
+  return { data: { name, slug, description: str(b.description, 300), active: b.active !== false, sortOrder: Math.floor(Number(b.sortOrder) || 0), image: str(b.image, 300), seo: cleanSeo(b.seo) } };
 }
 
 router.post('/', can('categories.create'), async (req, res, next) => {

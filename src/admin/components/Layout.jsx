@@ -1,40 +1,21 @@
 // admin/components/Layout.jsx
 // -----------------------------------------------------------------------------
-// The admin shell: sidebar (only the sections your role can open), top bar
-// (quick search, light/dark switch, profile menu) and the page in the middle.
+// The admin shell: sidebar (only the sections your role can open, grouped
+// like the demo panel, foldable, with a "Find a page" filter), top bar (quick
+// search, notification bell, light/dark switch, profile menu) and the page.
 // The sidebar collapses into a slide-in drawer on phones.
 // -----------------------------------------------------------------------------
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import { Avatar, Button, Field, Modal, useToast } from './ui.jsx';
 import { useAdminAuth } from '../context/AdminAuth.jsx';
 import { adminApi } from '../lib/adminApi.js';
 import { useDebounced } from '../hooks/useApi.js';
+import { ago } from '../lib/format.js';
+import { NAV, navActive } from './nav.js';
 
-/* Sidebar sections. `perm` = needed permission (any of a list). */
-export const NAV = [
-  { group: 'Overview', items: [
-    { to: '/admin', label: 'Dashboard', icon: 'dashboard', perm: 'dashboard.view', end: true },
-    { to: '/admin/reports', label: 'Reports', icon: 'reports', perm: 'reports.view' },
-  ] },
-  { group: 'Sales', items: [
-    { to: '/admin/orders', label: 'Orders', icon: 'orders', perm: 'orders.view', badge: 'orders' },
-    { to: '/admin/customers', label: 'Customers', icon: 'customers', perm: 'customers.view' },
-    { to: '/admin/enquiries', label: 'Enquiries', icon: 'enquiries', perm: 'enquiries.view', badge: 'inbox' },
-  ] },
-  { group: 'Catalogue', items: [
-    { to: '/admin/products', label: 'Products', icon: 'products', perm: 'products.view' },
-    { to: '/admin/categories', label: 'Categories', icon: 'categories', perm: 'categories.view' },
-    { to: '/admin/reviews', label: 'Reviews', icon: 'reviews', perm: 'reviews.view' },
-  ] },
-  { group: 'Team & settings', items: [
-    { to: '/admin/staff', label: 'Staff', icon: 'staff', perm: 'staff.view' },
-    { to: '/admin/roles', label: 'Roles & permissions', icon: 'roles', perm: 'roles.view' },
-    { to: '/admin/settings', label: 'Settings', icon: 'settings', perm: 'settings.view' },
-    { to: '/admin/activity', label: 'Activity log', icon: 'activity', perm: 'activity.view' },
-  ] },
-];
+export { NAV, navActive, navFind } from './nav.js';
 
 /* ---------- Quick search (Ctrl / Cmd + K) ---------- */
 function QuickSearch({ open, onClose }) {
@@ -136,6 +117,69 @@ function PasswordModal({ open, onClose }) {
   );
 }
 
+/* ---------- Brand mark (same sprout as the storefront logo) ---------- */
+export const Sprout = () => (
+  <svg viewBox="0 0 40 40" aria-hidden="true">
+    <path d="M19 33C10 32 5 24 6 13c8 1 14 7 13 20z" fill="var(--a-brand)" />
+    <path d="M21 33c9-1 14-9 13-20-8 1-14 7-13 20z" fill="#6f8c5b" />
+    <path d="M20 35V18" stroke="var(--a-brand)" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="20" cy="12" r="3.2" fill="#d8a23a" />
+  </svg>
+);
+
+/* ---------- Notification bell ---------- */
+function Bell({ count, onCount }) {
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState(null);
+  const ref = useRef(null);
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!open) return undefined;
+    adminApi('/notifications?limit=8').then((d) => { setItems(d.items); onCount(d.unread); }).catch(() => setItems([]));
+    const off = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    document.addEventListener('mousedown', off);
+    return () => document.removeEventListener('mousedown', off);
+  }, [open, onCount]);
+  const go = (n) => {
+    if (!n.read) adminApi(`/notifications/${n.id}/read`, { method: 'POST' }).then(() => onCount(Math.max(0, count - 1))).catch(() => {});
+    setOpen(false);
+    if (n.link) navigate(n.link);
+  };
+  const readAll = async () => { await adminApi('/notifications/read-all', { method: 'POST' }).catch(() => {}); onCount(0); setItems((l) => l?.map((n) => ({ ...n, read: true }))); };
+  return (
+    <div className="adm-bell" ref={ref}>
+      <button type="button" className="a-iconbtn" onClick={() => setOpen((o) => !o)} aria-label={`Notifications${count ? `, ${count} unread` : ''}`} aria-expanded={open}>
+        <Icon name="bell" />{count > 0 && <em>{count > 99 ? '99+' : count}</em>}
+      </button>
+      {open && (
+        <div className="adm-pop" role="dialog" aria-label="Notifications">
+          <div className="adm-pop__head"><b>Notifications</b>{count > 0 && <button type="button" className="a-link" onClick={readAll}>Mark all read</button>}</div>
+          <ul className="adm-pop__list">
+            {!items && <li className="a-pad"><span className="a-spin" /></li>}
+            {items?.length === 0 && <li className="a-pad a-muted a-small">Nothing new.</li>}
+            {items?.map((n) => (
+              <li key={n.id} className={n.read ? '' : 'is-unread'}>
+                <button type="button" onClick={() => go(n)}>
+                  <span className="a-feed__icon"><Icon name={{ order: 'orders', quotation: 'quote', enquiry: 'enquiries', stock: 'box', review: 'reviews' }[n.type] || 'bell'} size={15} /></span>
+                  <span><b>{n.title}</b><small>{n.body ? `${n.body} · ` : ''}{ago(n.createdAt)}</small></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Link className="adm-pop__foot" to="/admin/notifications" onClick={() => setOpen(false)}>See all notifications</Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* Remember which sidebar groups are folded, per device. */
+function useFolded() {
+  const [folded, setFolded] = useState(() => { try { return JSON.parse(localStorage.getItem('prk_admin_nav') || '{}'); } catch { return {}; } });
+  const toggle = (g) => setFolded((f) => { const n = { ...f, [g]: !f[g] }; try { localStorage.setItem('prk_admin_nav', JSON.stringify(n)); } catch { /* ignore */ } return n; });
+  return [folded, toggle];
+}
+
 /* ---------- Shell ---------- */
 export default function Layout({ theme, toggleTheme }) {
   const { staff, can, logout } = useAdminAuth();
@@ -144,11 +188,14 @@ export default function Layout({ theme, toggleTheme }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
   const [badges, setBadges] = useState({});
+  const [find, setFind] = useState('');
+  const [folded, toggleFold] = useFolded();
   const menuRef = useRef(null);
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname, search } = location;
 
   // Close the phone drawer / profile menu when the page changes.
-  useEffect(() => { setNavOpen(false); setMenuOpen(false); }, [pathname]);
+  useEffect(() => { setNavOpen(false); setMenuOpen(false); }, [pathname, search]);
 
   // Ctrl/Cmd + K opens quick search from anywhere.
   useEffect(() => {
@@ -167,52 +214,66 @@ export default function Layout({ theme, toggleTheme }) {
     return () => document.removeEventListener('mousedown', off);
   }, [menuOpen]);
 
-  // Sidebar badges: new orders + unread enquiries (refreshed every 60 s).
+  // Sidebar counts: new orders, unread enquiries, pending RFQs, low stock,
+  // unread notifications. Refreshed every 60 s and on page change.
   useEffect(() => {
     let live = true;
+    const total = (p) => adminApi(p).then((d) => d.total ?? d.unread ?? 0).catch(() => 0);
     const load = async () => {
       const out = {};
-      if (can('orders.view')) out.orders = (await adminApi('/orders?status=placed&limit=1').catch(() => null))?.total;
-      if (can('enquiries.view')) {
-        const [q, m] = await Promise.all([adminApi('/enquiries/quotes?status=new&limit=1').catch(() => null), adminApi('/enquiries/messages?handled=0&limit=1').catch(() => null)]);
-        out.inbox = (q?.total || 0) + (m?.total || 0);
-      }
+      const jobs = [];
+      if (can('orders.view')) jobs.push(total('/orders?status=placed&limit=1').then((n) => { out.orders = n; }));
+      if (can('quotations.view')) jobs.push(total('/quotations?status=pending&limit=1').then((n) => { out.rfq = n; }));
+      if (can('products.view')) jobs.push(total('/products?stock=low&limit=1').then((n) => { out.low = n; }));
+      if (can('enquiries.view')) jobs.push(Promise.all([total('/enquiries/quotes?status=new&limit=1'), total('/enquiries/messages?handled=0&limit=1')]).then(([a, b]) => { out.inbox = a + b; }));
+      jobs.push(adminApi('/notifications?limit=1').then((d) => { out.notif = d.unread; }).catch(() => {}));
+      await Promise.all(jobs);
       if (live) setBadges(out);
     };
     load();
     const t = setInterval(load, 60000);
-    return () => { live = false; clearInterval(t); };
+    window.addEventListener('prk-notif', load);
+    return () => { live = false; clearInterval(t); window.removeEventListener('prk-notif', load); };
   }, [can, pathname]);
+
+  const needle = find.trim().toLowerCase();
+  const groups = NAV.map((g) => ({ ...g, items: g.items.filter((i) => can(i.perm) && (!needle || i.label.toLowerCase().includes(needle) || g.group.toLowerCase().includes(needle))) })).filter((g) => g.items.length);
 
   return (
     <div className={`adm-shell${navOpen ? ' nav-open' : ''}`}>
       <aside className="adm-side" aria-label="Admin navigation">
-        <a className="adm-brand" href="/admin">
-          <span className="adm-brand__mark"><Icon name="leaf" size={20} /></span>
-          <span><b>Prakritik</b><small>Admin panel</small></span>
-        </a>
-        <button type="button" className="adm-side__search" onClick={() => setQsOpen(true)}>
-          <Icon name="search" size={16} /><span>Search</span><kbd>Ctrl K</kbd>
-        </button>
+        <Link className="adm-brand" to="/admin">
+          <Sprout />
+          <span><b>Prakritik</b><small>Admin · Sarvpriye Foundation</small></span>
+        </Link>
+        <div className="adm-side__find">
+          <Icon name="search" size={15} />
+          <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a page…" aria-label="Find a page in the menu" />
+        </div>
         <nav className="adm-nav">
-          {NAV.map((g) => {
-            const items = g.items.filter((i) => can(i.perm));
-            if (!items.length) return null;
+          {groups.map((g) => {
+            const hasActive = g.items.some((i) => navActive(i, location));
+            const closed = !needle && !hasActive && folded[g.group];
             return (
-              <div key={g.group} className="adm-nav__group">
-                <p>{g.group}</p>
-                {items.map((i) => (
-                  <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `adm-nav__link${isActive ? ' is-active' : ''}`}>
-                    <Icon name={i.icon} />
-                    <span>{i.label}</span>
-                    {i.badge && badges[i.badge] > 0 && <em>{badges[i.badge]}</em>}
-                  </NavLink>
-                ))}
+              <div key={g.group} className={`adm-nav__group${closed ? ' is-closed' : ''}`}>
+                <button type="button" className="adm-nav__head" onClick={() => toggleFold(g.group)} aria-expanded={!closed}>
+                  <span>{g.group}</span><Icon name="chevronDown" size={13} />
+                </button>
+                <div className="adm-nav__items">
+                  {g.items.map((i) => (
+                    <Link key={i.to} to={i.to} className={`adm-nav__link${navActive(i, location) ? ' is-active' : ''}`} aria-current={navActive(i, location) ? 'page' : undefined}>
+                      <Icon name={i.icon} size={17} />
+                      <span>{i.label}</span>
+                      {i.badge && badges[i.badge] > 0 && <em>{badges[i.badge]}</em>}
+                    </Link>
+                  ))}
+                </div>
               </div>
             );
           })}
+          {!groups.length && <p className="adm-nav__none">No page called “{find}”.</p>}
         </nav>
-        <a className="adm-side__store" href="/" target="_blank" rel="noreferrer"><Icon name="store" /><span>View store</span></a>
+        <a className="adm-side__store" href="/" target="_blank" rel="noreferrer"><Icon name="store" size={16} /><span>View store</span><Icon name="external" size={14} /></a>
       </aside>
       <div className="adm-scrim" onClick={() => setNavOpen(false)} />
 
@@ -223,6 +284,7 @@ export default function Layout({ theme, toggleTheme }) {
             <Icon name="search" size={16} /><span>Search orders, products, customers…</span><kbd>Ctrl K</kbd>
           </button>
           <div className="adm-top__right">
+            <Bell count={badges.notif || 0} onCount={(n) => setBadges((b) => ({ ...b, notif: n }))} />
             <button type="button" className="a-iconbtn" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Light mode' : 'Dark mode'}>
               <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
             </button>
@@ -234,6 +296,7 @@ export default function Layout({ theme, toggleTheme }) {
               {menuOpen && (
                 <div className="adm-profile__menu" role="menu">
                   <p className="adm-profile__email">{staff?.email}</p>
+                  {can('credentials.view') && <Link role="menuitem" to="/admin/settings/credentials"><Icon name="key" />Login & credentials</Link>}
                   <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setPwOpen(true); }}><Icon name="lock" />Change password</button>
                   <a role="menuitem" href="/" target="_blank" rel="noreferrer"><Icon name="store" />View store</a>
                   <button type="button" role="menuitem" className="is-danger" onClick={logout}><Icon name="logout" />Sign out</button>

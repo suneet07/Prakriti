@@ -95,4 +95,28 @@ router.post('/password', requireStaff, async (req, res, next) => {
   }
 });
 
+/* Change own name / login email (Admin > Credentials > Admin login). Needs the current password. */
+router.post('/profile', requireStaff, async (req, res, next) => {
+  try {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 60) : '';
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase().slice(0, 120) : '';
+    const current = typeof req.body?.current === 'string' ? req.body.current : '';
+    const staff = await Staff.findById(req.staff._id).select('+passwordHash');
+    const details = {};
+    if (name.length < 2) details.name = 'Enter your name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) details.email = 'Enter a valid email.';
+    else if (email !== staff.email && (await Staff.exists({ email }))) details.email = 'Another staff account uses this email.';
+    if (!verifyPassword(current, staff.passwordHash)) details.current = 'Current password is wrong.';
+    if (Object.keys(details).length) return res.status(400).json({ error: Object.values(details)[0], details });
+    const before = staff.email;
+    staff.name = name;
+    staff.email = email;
+    await staff.save();
+    await logActivity(req, 'auth.profile', email, before !== email ? `${name} changed their login email from ${before}` : `${name} updated their profile`);
+    return res.json({ staff: staff.toPublic(req.role) });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 export default router;

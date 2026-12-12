@@ -15,6 +15,7 @@ const roleSchema = new mongoose.Schema(
     description: { type: String, trim: true, default: '' },
     permissions: { type: [String], default: [] },
     system: { type: Boolean, default: false },
+    seededPermissions: { type: [String], default: [] }, // what the code last gave a built-in role (see lib/seed.js)
   },
   { timestamps: true }
 );

@@ -17,7 +17,10 @@ import { Order } from '../models/Order.js';
 import { optionalAuth, requireAuth } from '../middleware/session.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { productBySlug, totalsFor, MAX_QTY_PER_ITEM, PERSONALIZATION_LIMITS, deductStock } from '../catalog.js';
-import { getSettings } from '../models/Setting.js';
+import { getSettings, pricingRules } from '../models/Setting.js';
+import { checkCoupon, redeemCoupon } from '../lib/coupons.js';
+import { notify } from '../models/content.js';
+import { orderEmails } from '../lib/mailer.js';
 import { checker, str, cleanPhone, EMAIL_RE, PHONE_RE, PINCODE_RE } from '../lib/validate.js';
 import { code, secret } from '../lib/ids.js';
 import { config } from '../config.js';
@@ -39,6 +42,12 @@ async function startRazorpay(order) {
     description: `Order ${order.orderNumber}`,
     prefill: { name: order.contact.name, email: order.contact.email, contact: order.contact.phone },
   };
+}
+
+/* New-order bell notification + emails (never blocks the response). */
+export function announce(order, settings) {
+  notify({ type: 'order', title: `New order ${order.orderNumber}`, body: `${order.contact.name} · ₹${order.total.toLocaleString('en-IN')} · ${order.payment.method === 'cod' ? 'COD' : 'Paid online'}`, link: `/admin/orders/${order._id}`, permission: 'orders.view' });
+  orderEmails(order, settings?.general?.siteUrl || '').catch(() => {});
 }
 
 /* ---------- Place an order ---------- */
@@ -67,10 +76,13 @@ router.post('/', rateLimit({ windowMs: 10 * 60_000, max: 15 }), optionalAuth, as
     // Payment method
     const method = b.paymentMethod === 'razorpay' ? 'razorpay' : b.paymentMethod === 'cod' ? 'cod' : '';
     v.need('paymentMethod', !!method, 'Please choose how you would like to pay.');
-    // Admin panel > Settings can switch either method off.
+    // Admin panel > Payment methods can switch either method off.
     const settings = await getSettings();
-    v.need('paymentMethod', method !== 'razorpay' || (razorpayEnabled() && settings.razorpayEnabled), 'Online payment is not available right now. Please choose Cash on Delivery.');
-    v.need('paymentMethod', method !== 'cod' || settings.codEnabled, 'Cash on Delivery is not available right now. Please pay online.');
+    const rules = pricingRules(settings);
+    v.need('paymentMethod', method !== 'razorpay' || (razorpayEnabled() && settings.payments.razorpayEnabled), 'Online payment is not available right now. Please choose Cash on Delivery.');
+    v.need('paymentMethod', method !== 'cod' || settings.payments.codEnabled, 'Cash on Delivery is not available right now. Please pay online.');
+    // Delivery method: express only when switched on in Admin > Shipping methods.
+    const shippingMethod = b.shippingMethod === 'express' && rules.expressEnabled ? 'express' : 'standard';
 
     // Items: re-priced from the catalogue
     const items = [];
@@ -79,6 +91,7 @@ router.post('/', rateLimit({ windowMs: 10 * 60_000, max: 15 }), optionalAuth, as
       const p = await productBySlug(it?.slug); // from MongoDB (admin-managed)
       const qty = Math.floor(Number(it?.qty));
       if (!p) { v.need('items', false, 'One of the products in your cart is no longer available.'); break; }
+      if (p.productType === 'quotation') { v.need('items', false, `${p.name} is sold on quotation only. Please request a quote from its page.`); break; }
       if (p.stock <= 0) { v.need('items', false, `${p.name} is out of stock.`); break; }
       if (!(qty >= 1 && qty <= Math.min(MAX_QTY_PER_ITEM, p.stock))) { v.need('items', false, `Please choose a quantity of 1 to ${Math.min(MAX_QTY_PER_ITEM, p.stock)} for ${p.name}.`); break; }
       let personalization;
@@ -87,12 +100,28 @@ router.post('/', rateLimit({ windowMs: 10 * 60_000, max: 15 }), optionalAuth, as
         const message = p.personalization.includes('message') ? str(it.personalization.message, PERSONALIZATION_LIMITS.message) : '';
         if (names || message) personalization = { names, message };
       }
-      items.push({ slug: p.slug, name: p.name, img: p.img, price: p.price, qty, personalization });
+      items.push({ slug: p.slug, name: p.name, img: p.img, price: p.price, qty, gstRate: p.gstRate, personalization });
     }
     v.need('items', items.length > 0, 'Your cart is empty.');
     if (!v.ok) return v.fail(res);
 
-    const totals = totalsFor(items);
+    // Coupon: checked again here (the browser's discount is never trusted).
+    let coupon = null;
+    let discount = 0;
+    if (b.coupon) {
+      const subtotal = items.reduce((sum, l) => sum + l.price * l.qty, 0);
+      const c = await checkCoupon(b.coupon, subtotal, contact.email);
+      if (c.error) { v.need('coupon', false, c.error); return v.fail(res); }
+      coupon = c.coupon;
+      discount = c.discount;
+    }
+
+    const totals = totalsFor(items, rules, { discount, method: shippingMethod, cod: method === 'cod' });
+    if (method === 'cod' && rules.codMax > 0 && totals.total > rules.codMax) {
+      v.need('paymentMethod', false, `Cash on Delivery is available on orders up to ₹${rules.codMax.toLocaleString('en-IN')}. Please pay online.`);
+      return v.fail(res);
+    }
+    if (coupon && !(await redeemCoupon(coupon))) { v.need('coupon', false, 'This coupon has just been fully used.'); return v.fail(res); }
     const order = new Order({
       orderNumber: code('PRK'),
       accessKey: secret(),
@@ -102,6 +131,8 @@ router.post('/', rateLimit({ windowMs: 10 * 60_000, max: 15 }), optionalAuth, as
       note: str(b.note, 300),
       items,
       ...totals,
+      shippingMethod,
+      coupon: coupon ? { code: coupon.code, type: coupon.type, value: coupon.value } : undefined,
       payment: { method, status: 'pending' },
       status: method === 'cod' ? 'placed' : 'awaiting_payment',
       history: [{ status: method === 'cod' ? 'placed' : 'awaiting_payment', note: method === 'cod' ? 'Order placed (Cash on Delivery)' : 'Waiting for online payment' }],
@@ -117,6 +148,9 @@ router.post('/', rateLimit({ windowMs: 10 * 60_000, max: 15 }), optionalAuth, as
         throw err;
       }
     }
+
+    // Bell + emails for COD orders now; online orders once they are paid.
+    if (method === 'cod') announce(order, settings);
 
     const out = { order: order.toPublic(), key: order.accessKey };
     if (method === 'razorpay') {
@@ -175,6 +209,7 @@ router.post('/:number/verify', rateLimit({ windowMs: 10 * 60_000, max: 30 }), as
       await deductStock(order);
       order.history.push({ status: 'placed', note: 'Payment received online' });
       await order.save();
+      announce(order, await getSettings());
     }
     return res.json({ order: order.toPublic() });
   } catch (err) {

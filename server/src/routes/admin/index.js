@@ -23,6 +23,11 @@ import roleRoutes from './roles.js';
 import settingRoutes from './settings.js';
 import activityRoutes from './activity.js';
 import searchRoutes from './search.js';
+import seoRoutes from './seo.js';
+import trashRoutes from './trash.js';
+import notificationRoutes from './notifications.js';
+import uploadRoutes from './uploads.js';
+import { attributes, coupons, quotations, banners, menus, menuMeta, pages, blogPosts, blogCategories, partners, team } from './sections.js';
 
 const router = Router();
 
@@ -47,5 +52,20 @@ router.use('/roles', roleRoutes);
 router.use('/settings', settingRoutes);
 router.use('/activity', activityRoutes);
 router.use('/search', searchRoutes);
+router.use('/seo', seoRoutes);
+router.use('/trash', trashRoutes);
+router.use('/notifications', notificationRoutes);
+router.use('/uploads', uploadRoutes);
+router.use('/attributes', attributes);
+router.use('/coupons', coupons);
+router.use('/quotations', quotations);
+router.use('/banners', banners);
+router.use('/menu-locations', menuMeta);
+router.use('/menus', menus);
+router.use('/pages', pages);
+router.use('/blog/posts', blogPosts);
+router.use('/blog/categories', blogCategories);
+router.use('/partners', partners);
+router.use('/team', team);
 
 export default router;

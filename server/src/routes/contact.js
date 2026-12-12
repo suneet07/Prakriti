@@ -6,6 +6,8 @@ import { Router } from 'express';
 import { Message } from '../models/Message.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { checker, str, cleanPhone, EMAIL_RE } from '../lib/validate.js';
+import { notify } from '../models/content.js';
+import { adminAlert } from '../lib/mailer.js';
 
 const router = Router();
 
@@ -27,6 +29,8 @@ router.post('/', rateLimit({ windowMs: 10 * 60_000, max: 8 }), async (req, res, 
     if (!v.ok) return v.fail(res);
 
     await Message.create(m);
+    notify({ type: 'enquiry', title: 'New contact message', body: `${m.name}: ${String(m.message || '').slice(0, 80)}`, link: '/admin/enquiries', permission: 'enquiries.view' });
+    adminAlert('New contact message', [`${m.name} (${m.email || ''} ${m.phone || ''})`, String(m.message || '')]).catch(() => {});
     return res.status(201).json({ ok: true });
   } catch (err) {
     return next(err);

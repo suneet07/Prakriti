@@ -17,6 +17,8 @@ import { config } from '../config.js';
 import { Order } from '../models/Order.js';
 import { verifyWebhook } from '../lib/razorpay.js';
 import { deductStock } from '../catalog.js';
+import { announce } from './orders.js';
+import { getSettings } from '../models/Setting.js';
 
 const router = Router();
 const raw = express.raw({ type: 'application/json', limit: '200kb' });
@@ -43,6 +45,7 @@ router.post('/razorpay', raw, async (req, res) => {
         order.history.push({ status: order.status, note: 'Payment captured (Razorpay webhook)' });
         await deductStock(order);
         await order.save();
+        announce(order, await getSettings());
       }
     }
 

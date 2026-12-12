@@ -30,7 +30,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { Order } from '../../models/Order.js';
 import { logActivity } from '../../models/Activity.js';
-import { getSettings } from '../../models/Setting.js';
+import { getSettings, defaultPackage } from '../../models/Setting.js';
 import { can } from '../../middleware/adminSession.js';
 import { paging, listResult, searchRegex, sendCsv, ORDER_STATUSES, NEXT_STATUS } from '../../lib/adminHelpers.js';
 import { str, PINCODE_RE } from '../../lib/validate.js';
@@ -133,8 +133,11 @@ router.get('/:id', can('orders.view'), async (req, res, next) => {
     const settings = await getSettings(); // invoice needs store name / GSTIN
     return res.json({
       order: detail(order),
-      invoice: { storeName: settings.storeName, gstin: settings.gstin, address: settings.invoiceAddress, email: settings.supportEmail, phone: settings.supportPhone },
-      defaultPackage: settings.defaultPackage,
+      invoice: {
+        storeName: settings.general.siteName, gstin: settings.tax.gstin, address: settings.tax.invoiceAddress,
+        email: settings.contact.email, phone: settings.contact.phone, taxLabel: settings.tax.label, state: settings.tax.state, logo: settings.branding.siteLogo,
+      },
+      defaultPackage: defaultPackage(settings),
       shiprocketLive: shiprocket.shiprocketLive(),
     });
   } catch (err) {
@@ -290,7 +293,7 @@ router.post('/:id/refund', can('payments.refund'), async (req, res, next) => {
 
 /* Package size from the request, falling back to the store default. */
 async function pkgFrom(body) {
-  const d = (await getSettings()).defaultPackage;
+  const d = defaultPackage(await getSettings());
   const num = (v, def, max) => { const n = Number(v); return n > 0 && n <= max ? n : def; };
   return { weight: num(body?.weight, d.weight, 50), length: num(body?.length, d.length, 200), breadth: num(body?.breadth, d.breadth, 200), height: num(body?.height, d.height, 200) };
 }
@@ -318,7 +321,7 @@ router.get('/:id/couriers', can('shipping.manage'), async (req, res, next) => {
   try {
     const order = await load(req, res);
     if (!order) return undefined;
-    const weight = order.shipment?.package?.weight || (await getSettings()).defaultPackage.weight;
+    const weight = order.shipment?.package?.weight || (await getSettings()).shipping.packageWeight;
     try {
       const r = await shiprocket.checkServiceability({
         deliveryPincode: order.address.pincode, weight, cod: order.payment.method === 'cod' && order.payment.status !== 'paid', declaredValue: order.total,

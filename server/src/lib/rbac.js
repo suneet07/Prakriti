@@ -53,7 +53,26 @@ export const PERMISSION_GROUPS = {
     label: 'Categories',
     actions: { view: 'See categories', create: 'Add categories', update: 'Edit categories', delete: 'Delete empty categories' },
   },
+  attributes: { label: 'Attributes & Variations', actions: { view: 'See attributes and their values', manage: 'Add, edit and delete attributes' } },
+  quotations: {
+    label: 'RFQ Quotations',
+    actions: { view: 'See quote requests for RFQ products', update: 'Change status, add notes', delete: 'Move quote requests to the recycle bin' },
+  },
   customers: { label: 'Customers', actions: { view: 'See customer accounts and their orders' } },
+  coupons: { label: 'Coupons & Discounts', actions: { view: 'See coupons and their use', manage: 'Create, edit and delete coupons' } },
+  seo: {
+    label: 'SEO Engine',
+    actions: { view: 'See SEO scores, health checks and page SEO', manage: 'Edit page SEO, SEO settings and code snippets, run health scans' },
+  },
+  content: {
+    label: 'Storefront & Content',
+    actions: {
+      view: 'See banners, menus, pages, partners and team',
+      manage: 'Edit banners, menus, CMS pages, header/footer, branding, partners and team',
+    },
+  },
+  blog: { label: 'Blog', actions: { view: 'See blog posts and categories', manage: 'Write, publish and delete posts and categories' } },
+  google_reviews: { label: 'Google Reviews', actions: { view: 'See Google Reviews settings', manage: 'Change Google Reviews settings' } },
   enquiries: {
     label: 'Enquiries',
     actions: { view: 'See contact messages and corporate quote requests', update: 'Change status, mark handled', delete: 'Delete enquiries' },
@@ -63,7 +82,16 @@ export const PERMISSION_GROUPS = {
   staff: { label: 'Staff', actions: { view: 'See staff accounts', create: 'Add staff', update: 'Edit staff, change roles, block', delete: 'Delete staff accounts' } },
   roles: { label: 'Roles & Permissions', actions: { view: 'See roles', manage: 'Create, edit and delete roles' } },
   settings: { label: 'Settings', actions: { view: 'See store, payment and shipping settings', update: 'Change settings, test connections' } },
+  credentials: {
+    label: 'Credentials & API keys',
+    actions: { view: 'See which keys are set (never the keys themselves)', manage: 'Change API keys, SMTP and payment / shipping credentials' },
+  },
+  notifications: { label: 'Notifications', actions: { view: 'See admin notifications (new orders, quotes, enquiries)' } },
   activity: { label: 'Activity Log', actions: { view: 'See who changed what' } },
+  trash: {
+    label: 'Recycle Bin',
+    actions: { view: 'See deleted items', restore: 'Restore deleted items', purge: 'Delete items permanently (cannot be undone)' },
+  },
 };
 
 /* Flat list of every permission string, e.g. ['dashboard.view', 'orders.view', ...]. */
@@ -89,31 +117,37 @@ export const SYSTEM_ROLES = [
     key: 'admin',
     name: 'Admin',
     description: 'Runs the store day to day. Everything except staff and roles.',
-    permissions: ALL_PERMISSIONS.filter((p) => !p.startsWith('staff.') && !p.startsWith('roles.')),
+    permissions: ALL_PERMISSIONS.filter((p) => !/^(staff|roles|credentials)\./.test(p) && p !== 'trash.purge'),
   },
   {
     key: 'order_manager',
     name: 'Order Manager',
     description: 'Confirms, packs and ships orders through Shiprocket.',
-    permissions: ['dashboard.view', ...mod('orders'), 'payments.view', 'payments.mark_paid', ...mod('shipping'), 'customers.view', 'products.view'],
+    permissions: ['dashboard.view', ...mod('orders'), 'payments.view', 'payments.mark_paid', ...mod('shipping'), ...mod('quotations'), 'customers.view', 'products.view', 'notifications.view'],
   },
   {
     key: 'catalog_manager',
     name: 'Catalogue Manager',
     description: 'Adds and edits products, categories, stock and reviews.',
-    permissions: ['dashboard.view', ...mod('products'), ...mod('categories'), ...mod('reviews')],
+    permissions: ['dashboard.view', ...mod('products'), ...mod('categories'), ...mod('attributes'), ...mod('reviews'), ...mod('seo'), 'trash.view', 'trash.restore'],
   },
   {
     key: 'support',
     name: 'Support',
     description: 'Answers customers: enquiries, orders (read), reviews.',
-    permissions: ['dashboard.view', 'orders.view', 'shipping.view', 'customers.view', ...mod('enquiries'), 'reviews.view', 'reviews.moderate'],
+    permissions: ['dashboard.view', 'orders.view', 'shipping.view', 'customers.view', ...mod('enquiries'), 'quotations.view', 'quotations.update', 'reviews.view', 'reviews.moderate', 'notifications.view'],
+  },
+  {
+    key: 'content_editor',
+    name: 'Content & SEO Editor',
+    description: 'Runs the storefront content: banners, menus, pages, blog, SEO and coupons.',
+    permissions: ['dashboard.view', 'products.view', ...mod('content'), ...mod('blog'), ...mod('seo'), ...mod('coupons'), ...mod('google_reviews'), 'reviews.view'],
   },
   {
     key: 'viewer',
     name: 'Viewer',
     description: 'Read-only access for an accountant or reviewer (no staff, roles or settings).',
-    permissions: ALL_PERMISSIONS.filter((p) => p.endsWith('.view') && !/^(staff|roles|settings|activity)\./.test(p)),
+    permissions: ALL_PERMISSIONS.filter((p) => p.endsWith('.view') && !/^(staff|roles|settings|activity|credentials|trash)\./.test(p)),
   },
 ];
 

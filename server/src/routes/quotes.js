@@ -8,6 +8,8 @@ import { Quote } from '../models/Quote.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { checker, str, cleanPhone, EMAIL_RE, PHONE_RE } from '../lib/validate.js';
 import { code } from '../lib/ids.js';
+import { notify } from '../models/content.js';
+import { adminAlert } from '../lib/mailer.js';
 
 const router = Router();
 
@@ -37,6 +39,8 @@ router.post('/', rateLimit({ windowMs: 10 * 60_000, max: 8 }), async (req, res, 
     if (!v.ok) return v.fail(res);
 
     const quote = await Quote.create({ ...q, reference: code('Q') });
+    notify({ type: 'enquiry', title: `Corporate enquiry ${quote.reference}`, body: `${q.company} · ${q.quantity} units`, link: '/admin/enquiries?tab=quotes', permission: 'enquiries.view' });
+    adminAlert(`New corporate enquiry ${quote.reference}`, [`${q.name}, ${q.company} (${q.email}, ${q.phone})`, `${q.quantity} units · ${q.purpose}`, q.message]).catch(() => {});
     console.log(`[quotes] new enquiry ${quote.reference} from ${q.company}`);
     return res.status(201).json({ reference: quote.reference });
   } catch (err) {

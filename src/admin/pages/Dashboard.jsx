@@ -187,7 +187,7 @@ export default function Dashboard() {
             <div className="a-inbox">
               <Link to="/admin/enquiries?tab=quotes" className="a-inbox__tile"><Icon name="enquiries" /><b>{d.inbox.quotes}</b><span>New corporate quotes</span></Link>
               <Link to="/admin/enquiries?tab=messages" className="a-inbox__tile"><Icon name="mail" /><b>{d.inbox.messages}</b><span>Open contact messages</span></Link>
-              {can('settings.view') && <Link to="/admin/settings" className="a-inbox__cta"><Button size="sm" icon="settings">Payments & shipping setup</Button></Link>}
+              {can('settings.view') && <Link to="/admin/settings/payments" className="a-inbox__cta"><Button size="sm" icon="settings">Payments & shipping setup</Button></Link>}
             </div>
           ) : <Skeleton h={160} />}
         </Card>

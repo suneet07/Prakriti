@@ -4,6 +4,7 @@
 // first start, then managed from the admin panel (Catalog > Categories).
 // -----------------------------------------------------------------------------
 import mongoose from 'mongoose';
+import { seoSchema } from './content.js';
 
 const categorySchema = new mongoose.Schema(
   {
@@ -12,6 +13,8 @@ const categorySchema = new mongoose.Schema(
     description: { type: String, trim: true, default: '' },
     active: { type: Boolean, default: true },  // hidden from the shop when false
     sortOrder: { type: Number, default: 0 },   // lower = earlier in menus
+    image: { type: String, default: '' },      // optional banner / tile image
+    seo: { type: seoSchema, default: () => ({}) },
   },
   { timestamps: true }
 );

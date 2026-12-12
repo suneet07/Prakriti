@@ -26,7 +26,7 @@ import { config } from '../config.js';
 const BASE = 'https://apiv2.shiprocket.in/v1/external';
 
 /** true when real Shiprocket credentials are configured (and mock is off). */
-export const shiprocketLive = () => Boolean(config.shiprocketEmail && config.shiprocketPassword && !config.shiprocketMock);
+export const shiprocketLive = () => Boolean(config.shiprocketEmail && config.shiprocketPassword && !config.shiprocketMock && !config.shiprocketDisabled);
 
 /* ---------- Auth token (cached in memory) ---------- */
 let token = null;

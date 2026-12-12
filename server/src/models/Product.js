@@ -12,6 +12,7 @@
 // weight       kg, used as the default Shiprocket package weight
 // -----------------------------------------------------------------------------
 import mongoose from 'mongoose';
+import { seoSchema } from './content.js';
 
 const productSchema = new mongoose.Schema(
   {
@@ -39,8 +40,23 @@ const productSchema = new mongoose.Schema(
     tags: { type: [String], default: [] },
     featured: { type: Boolean, default: false },
     status: { type: String, enum: ['draft', 'active', 'inactive'], default: 'active', index: true },
-    seoTitle: { type: String, default: '' },
-    seoDescription: { type: String, default: '' },
+    seoTitle: { type: String, default: '' },          // older field: seo.title wins when set
+    seoDescription: { type: String, default: '' },    // older field: seo.description wins when set
+    seo: { type: seoSchema, default: () => ({}) },    // full SEO block (src/lib/seo.js)
+    imageAlt: { type: String, default: '' },          // alt text for the main photo
+
+    // Product page extras (tabs on the product page)
+    productType: { type: String, enum: ['sell', 'quotation'], default: 'sell', index: true }, // quotation = "Request a quote" instead of cart
+    assemblyRequired: { type: Boolean, default: false },
+    extraInfoTitle: { type: String, default: '' },
+    extraInfo: { type: String, default: '' },
+    warrantyMonths: { type: Number, default: 0, min: 0 },
+    care: { type: String, default: '' },              // care & maintenance
+    shippingInfo: { type: String, default: '' },      // shipping details for this product
+    attributes: [{ _id: false, attribute: String, values: [String] }], // attribute slug -> value slugs
+    specs: [{ _id: false, field: String, value: String, notes: String }],
+    customOptions: [{ _id: false, category: String, choices: String, appliesTo: String }],
+    faqs: [{ _id: false, q: String, a: String }],
     deletedAt: { type: Date, default: null, index: true },
   },
   { timestamps: true }
@@ -70,6 +86,20 @@ productSchema.methods.toStore = function toStore(categoryName = '') {
     personalization: this.personalization,
     tags: this.tags,
     featured: this.featured,
+    productType: this.productType || 'sell',
+    assemblyRequired: !!this.assemblyRequired,
+    imageAlt: this.imageAlt || '',
+    gstRate: this.gstRate,
+    extraInfoTitle: this.extraInfoTitle || '',
+    extraInfo: this.extraInfo || '',
+    warrantyMonths: this.warrantyMonths || 0,
+    care: this.care || '',
+    shippingInfo: this.shippingInfo || '',
+    attributes: this.attributes || [],
+    specs: this.specs || [],
+    customOptions: this.customOptions || [],
+    faqs: this.faqs || [],
+    seo: this.seo ? { ...this.seo.toObject?.() ?? this.seo, title: this.seo.title || this.seoTitle, description: this.seo.description || this.seoDescription } : null,
     createdAt: this.createdAt,
   };
 };

@@ -1,6 +1,27 @@
 // admin/AdminApp.jsx
 // -----------------------------------------------------------------------------
 // The admin panel (lives at /admin, loaded only when someone opens it).
+// Sections follow the demo panel's menu (see components/nav.js):
+//
+//   Overview        dashboard, notifications
+//   Orders & sales  orders (+ new / processing / shipped views), order detail
+//                   (Razorpay + Shiprocket), RFQ quotations
+//   Catalog         products (+ add, RFQ products, low stock), categories,
+//                   attributes & variations
+//   Customers       customers, enquiries
+//   Marketing & SEO coupons, customer reviews, Google reviews, SEO engine,
+//                   website health, SEO pages, SEO settings
+//   Storefront      banners, branding & logos, menus, header & footer, social &
+//                   contact, CMS pages, blog posts + categories, partners, team
+//   Reports         sales reports, activity log
+//   Settings        general, currency, GST, payment methods, shipping & couriers,
+//                   credentials & SMTP, staff, roles (RBAC), recycle bin
+//
+// Every route is wrapped in <Need perm="..."> so a role without that
+// permission sees a friendly "no access" screen (the server refuses anyway).
+// All data moves by AJAX (lib/adminApi.js): no full page reloads.
+// -----------------------------------------------------------------------------
+// The admin panel (lives at /admin, loaded only when someone opens it).
 //
 //   /admin/login            sign in (session based, see server/src/middleware/adminSession.js)
 //   /admin                  dashboard
@@ -42,8 +63,42 @@ const Reviews = lazy(() => import('./pages/Reviews.jsx'));
 const Reports = lazy(() => import('./pages/Reports.jsx'));
 const Staff = lazy(() => import('./pages/Staff.jsx'));
 const Roles = lazy(() => import('./pages/Roles.jsx'));
-const Settings = lazy(() => import('./pages/Settings.jsx'));
 const Activity = lazy(() => import('./pages/Activity.jsx'));
+const Quotations = lazy(() => import('./pages/Quotations.jsx'));
+// Named exports from multi-section files (one chunk per file).
+const named = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const sections = () => import('./pages/Sections.jsx');
+const editors = () => import('./pages/Editors.jsx');
+const settingsPages = () => import('./pages/Settings.jsx');
+const seoPages = () => import('./pages/Seo.jsx');
+const systemPages = () => import('./pages/System.jsx');
+const Coupons = named(sections, 'Coupons');
+const Attributes = named(sections, 'Attributes');
+const Banners = named(sections, 'Banners');
+const Menus = named(sections, 'Menus');
+const Partners = named(sections, 'Partners');
+const Team = named(sections, 'Team');
+const BlogCategories = named(sections, 'BlogCategories');
+const BlogPosts = named(sections, 'BlogPosts');
+const CmsPages = named(sections, 'CmsPages');
+const BlogEditor = named(editors, 'BlogEditor');
+const PageEditor = named(editors, 'PageEditor');
+const GeneralSettings = named(settingsPages, 'GeneralSettings');
+const CurrencySettings = named(settingsPages, 'CurrencySettings');
+const TaxSettings = named(settingsPages, 'TaxSettings');
+const PaymentSettings = named(settingsPages, 'PaymentSettings');
+const ShippingSettings = named(settingsPages, 'ShippingSettings');
+const CredentialSettings = named(settingsPages, 'CredentialSettings');
+const BrandingSettings = named(settingsPages, 'BrandingSettings');
+const HeaderFooterSettings = named(settingsPages, 'HeaderFooterSettings');
+const ContactSettings = named(settingsPages, 'ContactSettings');
+const SeoSettings = named(settingsPages, 'SeoSettings');
+const GoogleReviewsSettings = named(settingsPages, 'GoogleReviewsSettings');
+const SeoEngine = named(seoPages, 'SeoEngine');
+const SeoHealth = named(seoPages, 'SeoHealth');
+const SeoPages = named(seoPages, 'SeoPages');
+const RecycleBin = named(systemPages, 'RecycleBin');
+const Notifications = named(systemPages, 'Notifications');
 
 /* Light / dark theme, remembered on this device. Follows the OS the first time. */
 function useTheme() {
@@ -92,24 +147,53 @@ function Panel() {
         <Route element={staff ? <Layout theme={theme} toggleTheme={toggleTheme} /> : <Navigate to="/admin/login" replace state={{ from: location.pathname + location.search }} />}>
           <Route index element={<Suspense fallback={<PageLoading />}><Home /></Suspense>} />
           {[
+            ['notifications', 'notifications.view', Notifications],
             ['orders', 'orders.view', Orders],
             ['orders/:id', 'orders.view', OrderDetail],
+            ['quotations', 'quotations.view', Quotations],
             ['products', 'products.view', Products],
             ['products/new', 'products.create', ProductForm],
             ['products/:id', 'products.view', ProductForm],
             ['categories', 'categories.view', Categories],
+            ['attributes', 'attributes.view', Attributes],
             ['customers', 'customers.view', Customers],
             ['customers/:id', 'customers.view', CustomerDetail],
             ['enquiries', 'enquiries.view', Enquiries],
+            ['coupons', 'coupons.view', Coupons],
             ['reviews', 'reviews.view', Reviews],
+            ['google-reviews', 'google_reviews.view', GoogleReviewsSettings],
+            ['seo', 'seo.view', SeoEngine],
+            ['seo/health', 'seo.view', SeoHealth],
+            ['seo/pages', 'seo.view', SeoPages],
+            ['seo/settings', 'seo.view', SeoSettings],
+            ['banners', 'content.view', Banners],
+            ['branding', 'content.view', BrandingSettings],
+            ['menus', 'content.view', Menus],
+            ['header-footer', 'content.view', HeaderFooterSettings],
+            ['social-contact', 'settings.view', ContactSettings],
+            ['pages', 'content.view', CmsPages],
+            ['pages/:id', 'content.view', PageEditor],
+            ['blog', 'blog.view', BlogPosts],
+            ['blog/:id', 'blog.view', BlogEditor],
+            ['blog-categories', 'blog.view', BlogCategories],
+            ['partners', 'content.view', Partners],
+            ['team', 'content.view', Team],
             ['reports', 'reports.view', Reports],
+            ['activity', 'activity.view', Activity],
+            ['settings/general', 'settings.view', GeneralSettings],
+            ['settings/currency', 'settings.view', CurrencySettings],
+            ['settings/tax', 'settings.view', TaxSettings],
+            ['settings/payments', 'settings.view', PaymentSettings],
+            ['settings/shipping', 'settings.view', ShippingSettings],
+            ['settings/credentials', 'credentials.view', CredentialSettings],
             ['staff', 'staff.view', Staff],
             ['roles', 'roles.view', Roles],
-            ['settings', 'settings.view', Settings],
-            ['activity', 'activity.view', Activity],
+            ['trash', 'trash.view', RecycleBin],
           ].map(([path, perm, Page]) => (
             <Route key={path} path={path} element={<Need perm={perm}><Suspense fallback={<PageLoading />}><Page /></Suspense></Need>} />
           ))}
+          {/* Old v1 address of settings: send to the new General page. */}
+          <Route path="settings" element={<Navigate to="/admin/settings/general" replace />} />
           <Route path="*" element={<Empty icon="search" title="Page not found" text="This admin page does not exist." />} />
         </Route>
       </Routes>

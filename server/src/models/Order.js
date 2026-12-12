@@ -22,6 +22,7 @@ const itemSchema = new mongoose.Schema(
     img: String,
     price: { type: Number, required: true }, // ₹ each, GST inclusive
     qty: { type: Number, required: true, min: 1 },
+    gstRate: Number, // GST slab in % at the time of the order (for invoices)
     personalization: {
       names: String,
       message: String,
@@ -100,7 +101,12 @@ const orderSchema = new mongoose.Schema(
     subtotal: { type: Number, required: true },
     shipping: { type: Number, required: true },
     total: { type: Number, required: true },
-    gst: { type: Number, required: true }, // GST contained in the total
+    gst: { type: Number, required: true }, // GST contained in (inclusive) or added to (exclusive) the total
+    discount: { type: Number, default: 0 },          // coupon discount, ₹
+    codFee: { type: Number, default: 0 },            // Cash on Delivery extra charge, ₹
+    taxMode: { type: String, default: 'inclusive' }, // inclusive | exclusive | none (as when the order was placed)
+    coupon: { code: String, type: { type: String }, value: Number },
+    shippingMethod: { type: String, default: 'standard' }, // standard | express
 
     payment: {
       method: { type: String, enum: ['cod', 'razorpay'], required: true },
@@ -141,6 +147,11 @@ orderSchema.methods.toPublic = function toPublic() {
     shipping: this.shipping,
     total: this.total,
     gst: this.gst,
+    discount: this.discount || 0,
+    codFee: this.codFee || 0,
+    taxMode: this.taxMode || 'inclusive',
+    coupon: this.coupon?.code ? { code: this.coupon.code } : null,
+    shippingMethod: this.shippingMethod || 'standard',
     payment: { method: this.payment.method, status: this.payment.status },
     history: this.history,
     // Tracking the customer may see (no internal ids).

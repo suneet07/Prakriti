@@ -15,6 +15,8 @@
 // -----------------------------------------------------------------------------
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
+import { navFind } from './nav.js';
 import Icon from './Icon.jsx';
 import { ORDER_STATUS, PAYMENT_STATUS } from '../lib/format.js';
 
@@ -64,12 +66,17 @@ export function Card({ title, sub, action, children, className = '', pad = true 
   );
 }
 
-/* ---------- Page header ---------- */
-export function PageHead({ title, sub, actions, back }) {
+/* ---------- Page header ----------
+   Editorial: a small ruled label (the menu group, e.g. "Marketing & SEO")
+   over a big display title, like the storefront's section headings. */
+export function PageHead({ title, sub, actions, back, label }) {
+  const loc = useLocation();
+  const group = label ?? navFind(loc)?.group;
   return (
     <div className="a-pagehead">
       <div>
         {back}
+        {group && !back && <p className="a-label">{group}</p>}
         <h1>{title}</h1>
         {sub && <p>{sub}</p>}
       </div>
