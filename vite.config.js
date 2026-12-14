@@ -21,9 +21,8 @@ export default defineConfig({
       '/api': 'http://localhost:5000',
       // Media uploaded from the admin panel is saved by the API.
       '/uploads': 'http://localhost:5000',
-      // Dynamic SEO files served by the API.
-      '/robots.txt': 'http://localhost:5000',
-      '/sitemap.xml': 'http://localhost:5000',
+      // robots.txt and sitemap.xml are static files in /public now
+      // (made by scripts/generate-seo.mjs), so they are not proxied.
     },
   },
 });

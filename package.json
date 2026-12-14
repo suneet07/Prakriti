@@ -4,6 +4,8 @@
   "description": "Prakritik storefront client (React + Vite)",
   "scripts": {
     "dev": "vite",
+    "seo": "node scripts/generate-seo.mjs",
+    "prebuild": "node scripts/generate-seo.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

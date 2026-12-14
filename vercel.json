@@ -10,14 +10,6 @@
       "destination": "https://prakritik-api.onrender.com/uploads/:path*"
     },
     {
-      "source": "/robots.txt",
-      "destination": "https://prakritik-api.onrender.com/robots.txt"
-    },
-    {
-      "source": "/sitemap.xml",
-      "destination": "https://prakritik-api.onrender.com/sitemap.xml"
-    },
-    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
