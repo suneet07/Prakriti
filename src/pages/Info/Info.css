@@ -7,20 +7,20 @@
 .contact__ways a:hover { color: var(--forest); text-decoration: underline; text-underline-offset: 4px; }
 .contact__form { display: grid; gap: 18px; }
 
-.faqs { display: grid; gap: clamp(21px, 2.6vw, 36px); max-width: 900px; }
+.faqs { display: grid; gap: clamp(21px, 2.6vw, 36px) clamp(24px, 3vw, 56px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); align-items: start; }   /* groups side by side on wide screens: no empty right half */
 .faq { border-bottom: 1px solid var(--line); }
 .faq__q { width: 100%; display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; text-align: left; font-weight: 600; font-size: var(--fs-lede); }
 .faq__q span { flex: none; font-size: var(--fs-h3); line-height: 1; color: var(--forest); transition: transform 0.35s var(--ease-out); }
 .faq.is-open .faq__q span { transform: rotate(45deg); }
 .faq__a { overflow: hidden; }
-.faq__a p { margin: 0 0 20px; max-width: 70ch; color: var(--muted); line-height: 1.7; }
+.faq__a p { margin: 0 0 20px; max-width: none; color: var(--muted); line-height: 1.7; }
 
 .policy { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(16px, 2.6vw, 47px); align-items: start; }
 .policy__nav { position: sticky; top: calc(var(--nav-h) + 20px); display: grid; gap: 4px; }
 .policy__nav a { padding: 9px 14px; border-radius: 10px; font-weight: 600; color: var(--muted); }
 .policy__nav a:hover { background: var(--paper-soft); color: var(--ink); }
 .policy__nav a.is-on { background: var(--forest); color: #fff; }
-.policy .prose { max-width: 72ch; }
+.policy .prose { max-width: 110ch; font-size: clamp(16px, 0.95vw, 19px); }   /* wider text column on big screens (less side white space) */
 .policy__updated { margin-top: 26px; font-size: var(--fs-label); color: var(--muted); }
 .policy__updated a { text-decoration: underline; }
 

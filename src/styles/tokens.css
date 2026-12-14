@@ -59,7 +59,7 @@
   --fs-micro: 11px;                       /* tiny counters (cart badge) only */
 
   /* ---- Layout ---- */
-  --container: 1680px;                        /* max content width: near full-bleed on laptops */
+  --container: 2400px;                        /* max content width: wide, so big monitors get no empty side bands (client hates white space) */
   --gutter: clamp(16px, 2.6vw, 44px);         /* side padding, fluid (tightened: client wants less empty space) */
   --nav-h: 76px;                              /* navbar height */
   --radius: 20px;                             /* soft corners on tiles */
