@@ -7,11 +7,12 @@
 .jl { padding-block: clamp(14px, 1.8vw, 26px) clamp(28px, 3vw, 44px); }
 
 /* Header: title left, intro right, one short row */
-.jl__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 32px; margin-bottom: clamp(14px, 1.6vw, 22px); }
+.jl__head { display: grid; justify-items: center; text-align: center; gap: 6px; margin-bottom: clamp(14px, 1.6vw, 22px); }   /* centred like every page header */
+.jl__head .crumbs { justify-content: center; }
 .jl__head .crumbs { margin-bottom: 8px; }
 .jl__title { margin: 0; font-family: var(--font-display); font-size: var(--fs-h1); font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; }
 .jl__title em { font-style: normal; font-weight: 300; color: var(--forest); }
-.jl__lede { margin: 0; max-width: 46ch; font-size: var(--fs-lede); color: var(--muted); }
+.jl__lede { margin: 0; max-width: none; font-size: var(--fs-lede); color: var(--muted); }
 .jl__lede span { display: block; margin-top: 4px; font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--moss); }
 
 .jl-meta { margin: 0; font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.04em; color: var(--moss); }
