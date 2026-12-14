@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import Footer from '../../components/Footer/Footer.jsx';
 import { FAQS } from '../../data/pages.js';
+import HelpCard from '../../components/shared/HelpCard.jsx'; // right-side help card (no empty side space)
 import './Info.css';
 
 export default function Faqs() {
@@ -20,6 +21,8 @@ export default function Faqs() {
           <p className="page-lede">Can’t find yours? <Link to="/contact">Send us a message</Link> and we’ll help.</p>
         </header>
 
+        {/* Questions on the left (two columns of groups), help card on the right */}
+        <div className="faqs-wrap">
         <div className="faqs">
           {FAQS.map((g, gi) => (
             <section key={g.group} className="faqs__group">
@@ -44,6 +47,8 @@ export default function Faqs() {
               })}
             </section>
           ))}
+        </div>
+        <HelpCard hide={['faqs']} />
         </div>
       </main>
       <Footer />

@@ -18,6 +18,7 @@ import { EASE } from '../shared/motionKit.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { percentOff, rupees } from '../../lib/pricing.js';
 import './ProductCard.css';
+import { focus } from '../../lib/focus.js'; // keep photo subjects in view when cropped
 
 export default function ProductCard({ product, index = 0, lag, animate = true }) {
   const reduce = useReducedMotion();
@@ -82,7 +83,7 @@ export default function ProductCard({ product, index = 0, lag, animate = true })
               viewport={{ once: true, margin: '0px 0px -10% 0px' }}
               transition={{ duration: 1.2, ease: EASE, delay: 0.1 + (index % 4) * 0.09 }}
             >
-              <img src={product.img} alt="" loading="lazy" />
+              <img src={product.img} alt="" loading="lazy" style={focus(product.img)} />
               {!reduce && <motion.span className="pcard__glare" style={{ backgroundImage: glare }} aria-hidden="true" />}
             </motion.div>
           </Link>

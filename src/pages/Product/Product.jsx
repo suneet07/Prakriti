@@ -18,6 +18,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Footer from '../../components/Footer/Footer.jsx';
 import ProductCard from '../../components/shop/ProductCard.jsx';
+import HelpCard from '../../components/shared/HelpCard.jsx'; // fills the right side beside the tabs
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useCatalog } from '../../context/CatalogContext.jsx'; // live, admin-managed catalogue
@@ -27,6 +28,7 @@ import { MAX_QTY_PER_ITEM, SHIPPING, percentOff, rupees } from '../../lib/pricin
 import { api } from '../../lib/api.js';
 import { clean, check, validate } from '../../lib/validate.js';
 import './Product.css';
+import { focus } from '../../lib/focus.js'; // keep photo subjects in view when cropped
 
 const EASE = [0.22, 1, 0.36, 1];
 const BASE_TABS = ['Description', 'Product details', 'Delivery', 'Care', 'Reviews'];
@@ -134,7 +136,7 @@ function ProductView({ product }) {
             <img
               src={product.img}
               alt={product.imageAlt || product.name}
-              style={zoom ? { transform: 'scale(1.8)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+              style={zoom ? { ...focus(product.img), transform: 'scale(1.8)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : focus(product.img)}
             />
             {off > 0 && <span className="prod__off">{off}% OFF</span>}
             {product.badge && <span className={`pcard__badge pcard__badge--${product.badge.toLowerCase()}`}>{product.badge}</span>}
@@ -228,7 +230,11 @@ function ProductView({ product }) {
           </motion.div>
         </div>
 
-        {/* ---------- Tabs ---------- */}
+        {/* ---------- Tabs + help card ----------
+            Tabs on the left, a sticky "Good to know / Need help?" card on the
+            right. The tab text alone left the right half of wide screens
+            empty, which the client flagged. */}
+        <div className="prod__lower">
         <section className="prod__tabs">
           <div className="prod__tablist" role="tablist">
             {tabs.map((t) => (
@@ -263,6 +269,15 @@ function ProductView({ product }) {
                     </>
                   )}
                   <p>Every Prakritik purchase supports women-led enterprises, Self-Help Groups (SHGs), local artisans and community-based producers partnered with Sarvpriye Foundation.</p>
+                  {/* Quick facts right in the first tab, so the description area is
+                      not a short paragraph above an empty block on wide screens. */}
+                  <h3>At a glance</h3>
+                  <dl className="prod__specs prod__specs--glance">
+                    <div><dt>Category</dt><dd>{product.categoryName}</dd></div>
+                    {product.features.length > 0 && <div><dt>In the box</dt><dd>{product.features.join(' · ')}</dd></div>}
+                    <div><dt>Personalisation</dt><dd>{canPersonalise ? 'Names and a card message' : 'Not available'}</dd></div>
+                    <div><dt>Delivery</dt><dd>{rules.eta || SHIPPING.eta} across India</dd></div>
+                  </dl>
                 </>
               )}
               {tab === 'Product details' && (
@@ -329,6 +344,13 @@ function ProductView({ product }) {
             </motion.div>
           </AnimatePresence>
         </section>
+        {/* Shorter card here: the price block above already lists payment options */}
+        <HelpCard facts={[
+          `Delivered across India in ${rules.eta || SHIPPING.eta}.`,
+          `Free delivery on orders of ${rupees(rules.freeAbove ?? SHIPPING.freeAbove)} or more.`,
+          'Personalised pieces are made to order and can take 1–2 extra days.',
+        ]} />
+        </div>
 
         {/* ---------- Related ---------- */}
         <section className="prod__related">

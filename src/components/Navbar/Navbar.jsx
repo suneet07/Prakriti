@@ -3,7 +3,9 @@
 // Top navigation.
 //  - Left: logo placeholder. Centre: nav links (Shop Products has a category
 //    dropdown). Right: search, account, My Cart (count badge).
-//  - Hides when scrolling DOWN, slides back when scrolling UP (uses Lenis).
+//  - Sticky: always stays at the top while scrolling (client asked 2026-12-14;
+//    it used to hide when scrolling down). Solid background + soft shadow
+//    once the page has scrolled.
 //  - Below 960px the links collapse into a full-screen menu (burger button).
 //  - Client review 2026-12-14:
 //      * the Shop Products dropdown now closes the moment a link is clicked or
@@ -71,11 +73,11 @@ export default function Navbar() {
     return () => { lenis?.start(); document.body.style.overflow = prev; };
   }, [menuOpen, lenis]);
 
-  // Show/hide on scroll direction. useCallback keeps the subscription stable.
-  const onScroll = useCallback(({ scroll, direction }) => {
+  // Tracks "scrolled past the top" for the shadow. useCallback keeps the subscription stable.
+  const onScroll = useCallback(({ scroll }) => {
     setScrolled(scroll > 8);
-    // Only hide after the first 120px so the nav is always there at the top.
-    setHidden(direction === 1 && scroll > 120);
+    // Never hide any more: the navbar stays visible all the time (sticky).
+    setHidden(false);
   }, []);
   useLenisScroll(onScroll);
 
@@ -103,7 +105,7 @@ export default function Navbar() {
       return;
     }
     const target = href === '#top' ? 0 : document.querySelector(href);
-    if (lenis) lenis.scrollTo(target ?? 0, { offset: -20 });
+    if (lenis) lenis.scrollTo(target ?? 0, { offset: -96 }) // -96: clear the sticky navbar (76px) + 20px;
     else if (target) target.scrollIntoView?.({ behavior: 'smooth' });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   };

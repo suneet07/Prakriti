@@ -118,7 +118,7 @@
 .jpost__back { font-size: var(--fs-label); font-weight: 700; color: var(--forest); }
 
 /* Middle: reading text */
-.jpost__body { max-width: none; margin: 0; font-size: clamp(16px, 0.95vw, 21px); line-height: 1.75; }   /* text grows on big screens so the wide column still reads well */
+.prose.jpost__body { max-width: 120ch; margin: 0; font-size: clamp(16px, 0.95vw, 21px); line-height: 1.75; }   /* text grows on big screens so the wide column still reads well */
 .jpost__body h2 { scroll-margin-top: calc(var(--nav-h) + 20px); }
 .jpost__body > p:first-child::first-letter,
 .jpost__body > div > p:first-child::first-letter {   /* drop cap */

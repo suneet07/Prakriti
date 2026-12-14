@@ -8,7 +8,7 @@
 }
 .impact__stage {
   position: sticky;
-  top: 8vh;
+  top: max(8vh, calc(var(--nav-h) + 12px));   /* stay below the always-visible navbar */
   height: 84vh;
   height: 84svh;
   overflow: hidden;

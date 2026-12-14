@@ -47,7 +47,7 @@ export default function Footer() {
     const target = document.querySelector(href);
     if (!target) return;
     e.preventDefault();
-    if (lenis) lenis.scrollTo(target, { offset: -20 });
+    if (lenis) lenis.scrollTo(target, { offset: -96 }) // -96: clear the sticky navbar (76px) + 20px;
     else target.scrollIntoView({ behavior: 'smooth' });
   };
   const toTop = () => (lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' }));

@@ -28,6 +28,7 @@ import { api } from '../../lib/api.js';
 import { useSeo } from '../../hooks/useSeo.js';
 import { rupees } from '../../lib/pricing.js';
 import './Journal.css';
+import { focus } from '../../lib/focus.js'; // keep photo subjects in view when cropped
 
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 const SORTED = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
@@ -119,7 +120,7 @@ export function JournalList() {
             {/* Lead story: title sits on the photo, so no empty column beside it */}
             <motion.article className="jl-lead" {...fade(0)}>
               <Link to={`/journal/${lead.slug}`} className="jl-lead__link">
-                <img src={lead.img} alt={lead.imageAlt || ''} />
+                <img src={lead.img} alt={lead.imageAlt || ''} style={focus(lead.img)} />
                 <div className="jl-lead__text">
                   <p className="jl-meta">{lead.category} · {fmt(lead.date)}{lead.readMinutes ? ` · ${lead.readMinutes} min read` : ''}</p>
                   <h2>{lead.title}</h2>
@@ -133,7 +134,7 @@ export function JournalList() {
             <div className="jl__side">
               {rest.map((p, i) => (
                 <motion.article key={p.slug} className="jl-row" {...fade(i + 1)}>
-                  <Link to={`/journal/${p.slug}`} className="jl-row__img"><img src={p.img} alt={p.imageAlt || ''} loading="lazy" /></Link>
+                  <Link to={`/journal/${p.slug}`} className="jl-row__img"><img src={p.img} alt={p.imageAlt || ''} loading="lazy" style={focus(p.img)} /></Link>
                   <div>
                     <p className="jl-meta">{p.category} · {fmt(p.date)}</p>
                     <h2><Link to={`/journal/${p.slug}`}>{p.title}</Link></h2>
@@ -289,7 +290,7 @@ export function JournalPost() {
               animate={{ clipPath: 'inset(0% 0% 0% 0% round 24px)' }}
               transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
             >
-              <img src={post.img} alt={post.imageAlt || ''} />
+              <img src={post.img} alt={post.imageAlt || ''} style={focus(post.img)} />
             </motion.div>
           )}
         </header>
@@ -327,7 +328,7 @@ export function JournalPost() {
                 <p className="jpost__side-title">Gifts from this story</p>
                 {gifts.map((g) => (
                   <Link key={g.slug} to={`/product/${g.slug}`} className="jpick">
-                    <img src={g.img} alt="" loading="lazy" />
+                    <img src={g.img} alt="" loading="lazy" style={focus(g.img)} />
                     <span className="jpick__name">{g.name}</span>
                     <span className="jpick__price">{rupees(g.price)}</span>
                   </Link>
@@ -361,7 +362,7 @@ export function JournalPost() {
             <div className="jpost__more-grid">
               {others.map((p) => (
                 <article key={p.slug} className="jl-row">
-                  <Link to={`/journal/${p.slug}`} className="jl-row__img"><img src={p.img} alt={p.imageAlt || ''} loading="lazy" /></Link>
+                  <Link to={`/journal/${p.slug}`} className="jl-row__img"><img src={p.img} alt={p.imageAlt || ''} loading="lazy" style={focus(p.img)} /></Link>
                   <div>
                     <p className="jl-meta">{p.category} · {fmt(p.date)}</p>
                     <h2><Link to={`/journal/${p.slug}`}>{p.title}</Link></h2>

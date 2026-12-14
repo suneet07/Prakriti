@@ -16,6 +16,7 @@ import { useSite } from '../../context/SiteContext.jsx';
 import { useLenis } from '../../hooks/useLenis.jsx';
 import { rupees } from '../../lib/pricing.js';
 import './CartDrawer.css';
+import { focus } from '../../lib/focus.js'; // keep photo subjects in view when cropped
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -106,7 +107,7 @@ export default function CartDrawer() {
                         exit={{ opacity: 0, x: 60, height: 0, marginBottom: 0, paddingBottom: 0 }}
                         transition={{ duration: 0.4, ease: EASE }}
                       >
-                        <Link to={`/product/${l.slug}`} className="cline__img"><img src={l.product.img} alt="" /></Link>
+                        <Link to={`/product/${l.slug}`} className="cline__img"><img src={l.product.img} alt="" style={focus(l.product.img)} /></Link>
                         <div className="cline__info">
                           <Link to={`/product/${l.slug}`} className="cline__name">{l.product.name}</Link>
                           {l.personalization && (

@@ -1,5 +1,10 @@
 /* Contact, FAQs and policy pages */
-.contact { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(18px, 3.25vw, 58px); align-items: start; }
+.contact { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(18px, 3.25vw, 58px); align-items: stretch; }
+/* Left column fills the form's height: list on top, photo grows below it. */
+.contact__side { display: flex; flex-direction: column; gap: 18px; }
+.contact__photo { position: relative; flex: 1 1 auto; min-height: 160px; margin: 0; overflow: hidden; border-radius: var(--radius); }
+.contact__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 860px) { .contact__photo { flex: none; aspect-ratio: 16 / 9; } }
 .contact__ways { margin: 0; padding: 0; list-style: none; display: grid; gap: 22px; }
 .contact__ways li { display: grid; gap: 4px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .contact__ways span { font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--forest); }
@@ -7,7 +12,18 @@
 .contact__ways a:hover { color: var(--forest); text-decoration: underline; text-underline-offset: 4px; }
 .contact__form { display: grid; gap: 18px; }
 
-.faqs { display: grid; gap: clamp(21px, 2.6vw, 36px) clamp(24px, 3vw, 56px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); align-items: start; }   /* groups side by side on wide screens: no empty right half */
+/* FAQs: groups in two columns + a help card on the right, so wide screens
+   have no empty half. Below 1100px the help card drops under the questions,
+   below 760px everything is one column. */
+.faqs-wrap { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 22vw, 420px); gap: clamp(20px, 2.6vw, 48px); align-items: start; }
+.faqs { display: grid; gap: clamp(21px, 2.6vw, 36px) clamp(24px, 3vw, 56px); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+@media (max-width: 1100px) {
+  .faqs-wrap { grid-template-columns: minmax(0, 1fr); }
+  .faqs-wrap .helpcard { position: static; }
+}
+@media (max-width: 760px) {
+  .faqs { grid-template-columns: minmax(0, 1fr); }
+}
 .faq { border-bottom: 1px solid var(--line); }
 .faq__q { width: 100%; display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; text-align: left; font-weight: 600; font-size: var(--fs-lede); }
 .faq__q span { flex: none; font-size: var(--fs-h3); line-height: 1; color: var(--forest); transition: transform 0.35s var(--ease-out); }
@@ -15,16 +31,23 @@
 .faq__a { overflow: hidden; }
 .faq__a p { margin: 0 0 20px; max-width: none; color: var(--muted); line-height: 1.7; }
 
-.policy { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(16px, 2.6vw, 47px); align-items: start; }
+/* Policy pages: nav | text | help card. The help card fills what used to be
+   an empty right side on wide screens (client: no white space at the sides). */
+.policy { display: grid; grid-template-columns: 220px minmax(0, 1fr) clamp(280px, 22vw, 420px); gap: clamp(16px, 2.6vw, 47px); align-items: start; }
 .policy__nav { position: sticky; top: calc(var(--nav-h) + 20px); display: grid; gap: 4px; }
 .policy__nav a { padding: 9px 14px; border-radius: 10px; font-weight: 600; color: var(--muted); }
 .policy__nav a:hover { background: var(--paper-soft); color: var(--ink); }
 .policy__nav a.is-on { background: var(--forest); color: #fff; }
-.policy .prose { max-width: 110ch; font-size: clamp(16px, 0.95vw, 19px); }   /* wider text column on big screens (less side white space) */
+.policy .prose { max-width: none; font-size: clamp(16px, 0.95vw, 19px); }   /* wider text column on big screens (less side white space) */
 .policy__updated { margin-top: 26px; font-size: var(--fs-label); color: var(--muted); }
 .policy__updated a { text-decoration: underline; }
 
+@media (max-width: 1100px) {
+  .policy { grid-template-columns: 200px minmax(0, 1fr); }
+  .policy .helpcard { grid-column: 2; position: static; }   /* help card drops under the text */
+}
 @media (max-width: 860px) {
+  .policy .helpcard { grid-column: auto; }
   .contact, .policy { grid-template-columns: minmax(0, 1fr); }
   .policy__nav { position: static; display: flex; flex-wrap: wrap; }
 }

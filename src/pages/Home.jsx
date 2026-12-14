@@ -137,7 +137,7 @@ export default function Home() {
     const t = setTimeout(() => {
       const target = document.querySelector(hash);
       if (!target) return;
-      if (lenis) lenis.scrollTo(target, { offset: -20 });
+      if (lenis) lenis.scrollTo(target, { offset: -96 }) // -96: clear the sticky navbar (76px) + 20px;
       else target.scrollIntoView({ behavior: 'smooth' });
     }, 150);
     return () => clearTimeout(t);
