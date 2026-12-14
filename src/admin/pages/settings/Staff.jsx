@@ -10,6 +10,7 @@ import { useAdminAuth } from '../../context/AdminAuth.jsx';
 import Icon from '../../components/Icon.jsx';
 import { Avatar, Badge, Button, Card, ErrorNote, Field, Modal, PageHead, TableSkeleton, Toggle, useConfirm, useToast } from '../../components/ui.jsx';
 import { ago, date } from '../../lib/format.js';
+import { clean } from '../../../lib/validate.js'; // phone: digits only, max 10
 
 const BLANK = { name: '', email: '', phone: '', designation: '', role: '', password: '', active: true };
 
@@ -84,7 +85,7 @@ export default function Staff() {
             {errs._ && <p className="a-field__error a-span-2">{errs._}</p>}
             <Field label="Full name" error={errs.name}><input className="a-input" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
             <Field label="Email (used to sign in)" error={errs.email}><input className="a-input" type="email" value={edit.email} disabled={!!edit.id} onChange={(e) => setEdit({ ...edit, email: e.target.value })} /></Field>
-            <Field label="Phone"><input className="a-input" value={edit.phone || ''} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} /></Field>
+            <Field label="Phone"><input className="a-input" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile" value={edit.phone || ''} onChange={(e) => setEdit({ ...edit, phone: clean.phone(e.target.value) })} /></Field>
             <Field label="Designation" hint="Just a label, e.g. Warehouse lead"><input className="a-input" value={edit.designation || ''} onChange={(e) => setEdit({ ...edit, designation: e.target.value })} /></Field>
             <Field label="Role" error={errs.role} hint="Decides what they can see and do">
               <select className="a-input" value={edit.role} disabled={edit.isMe} onChange={(e) => setEdit({ ...edit, role: e.target.value })}>
