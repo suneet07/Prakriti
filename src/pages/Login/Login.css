@@ -4,13 +4,13 @@
    20px photo corners, fully round buttons and inputs.
    ============================================================================= */
 .login {
-  padding-block: clamp(12px, 1.6vw, 24px) clamp(24px, 3vw, 48px);
+  padding-block: clamp(8px, 1.04vw, 16px) clamp(16px, 1.95vw, 31px);
 }
 
 .login__grid {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 72px);
+  gap: clamp(16px, 2.6vw, 47px);
   /* fill the screen under the navbar */
   min-height: calc(100dvh - var(--nav-h) - clamp(36px, 4.6vw, 72px));
 }
@@ -89,17 +89,17 @@
 
 .story__copy {
   position: relative;
-  padding: clamp(24px, 3.4vw, 56px);
+  padding: clamp(16px, 2.21vw, 36px);
   max-width: 640px;
 }
 
 .story__title {
-  margin: 0 0 clamp(18px, 2vw, 28px);
+  margin: 0 0 clamp(12px, 1.3vw, 18px);
   font-family: var(--font-display);
   font-weight: 700;
   font-stretch: 86%;
   font-variation-settings: 'opsz' 96;
-  font-size: clamp(52px, 5.2vw, 100px);
+  font-size: var(--fs-h1);
   line-height: 0.95;
   letter-spacing: -0.02em;
 }
@@ -124,7 +124,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: clamp(15px, 1.15vw, 17px);
+  font-size: var(--fs-lede);
   color: #e4ecdd;
 }
 .story__benefits svg {
@@ -144,7 +144,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-block: clamp(8px, 2vw, 32px);
+  padding-block: clamp(5px, 1.3vw, 21px);
 }
 .login__inner {
   width: 100%;
@@ -157,7 +157,7 @@
   font-weight: 700;
   font-stretch: 88%;
   font-variation-settings: 'opsz' 72;
-  font-size: clamp(34px, 3.1vw, 50px);
+  font-size: var(--fs-h2);
   line-height: 1.02;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -165,7 +165,7 @@
 }
 .login__sub {
   margin: 10px 0 26px;
-  font-size: 16px;
+  font-size: var(--fs-body);
   color: var(--muted);
 }
 
@@ -183,7 +183,7 @@
   position: relative;
   height: 46px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: var(--fs-body);
   font-weight: 600;
   color: var(--muted);
   transition: color 0.3s;
@@ -211,7 +211,7 @@
 }
 .field label,
 .otp-step__label {
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--ink);
 }
@@ -225,7 +225,7 @@
   border: 1.5px solid var(--line);
   background: var(--paper);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-body);
   color: var(--ink);
   transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
 }
@@ -249,7 +249,7 @@
   height: 40px;
   padding: 0 16px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--forest);
 }
@@ -259,13 +259,13 @@
 .field__error {
   margin: 0;
   overflow: hidden;
-  font-size: 13.5px;
+  font-size: var(--fs-label);
   color: #b3261e;
 }
 
 /* Links */
 .link {
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--forest);
   background-image: linear-gradient(currentColor, currentColor);
@@ -284,7 +284,7 @@
   align-items: center;
   gap: 10px;
   width: fit-content;
-  font-size: 15px;
+  font-size: var(--fs-body);
   cursor: pointer;
   user-select: none;
 }
@@ -327,15 +327,15 @@
   border-radius: 16px;
   border: 1.5px solid var(--line);
   text-align: center;
-  font-family: var(--font-display);
-  font-size: 26px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-h3);
   font-weight: 700;
   color: var(--ink);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .otp__box:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 4px rgb(31 61 44 / 0.12); }
 .otp__box--error { border-color: #b3261e; }
-.form__hint { margin: 0; font-size: 14px; color: var(--muted); }
+.form__hint { margin: 0; font-size: var(--fs-label); color: var(--muted); }
 
 /* ---------- Submit ---------- */
 .submit {
@@ -344,7 +344,7 @@
   border-radius: 999px;
   background: var(--forest);
   color: #fff;
-  font-size: 16px;
+  font-size: var(--fs-body);
   font-weight: 600;
   display: grid;
   place-items: center;
@@ -374,7 +374,7 @@
   align-items: center;
   gap: 14px;
   margin: 26px 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 .divider::before,
@@ -394,7 +394,7 @@
   gap: 12px;
   border-radius: 999px;
   border: 1.5px solid var(--line);
-  font-size: 16px;
+  font-size: var(--fs-body);
   font-weight: 600;
   transition: border-color 0.25s, background 0.25s;
 }
@@ -404,7 +404,7 @@
 /* Error under the Google button (server down, popup cancelled, not set up). */
 .google__error {
   margin: 10px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--maroon);
   text-align: center;
 }
@@ -412,13 +412,13 @@
 .login__switch {
   margin: 24px 0 0;
   text-align: center;
-  font-size: 15px;
+  font-size: var(--fs-body);
   color: var(--muted);
 }
 .login__legal {
   margin: 14px 0 0;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 .login__legal a { text-decoration: underline; text-underline-offset: 2px; }
@@ -433,7 +433,7 @@
   .login__grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   /* Story panel becomes a short banner above the form. */
   .story { min-height: 300px; }
-  .story__title { font-size: clamp(44px, 10vw, 72px); }
+  .story__title { font-size: var(--fs-h1); }
   .story__benefits { display: none; }
   .print--1 { width: 110px; top: 8%; right: 6%; }
   .print--2 { display: none; }

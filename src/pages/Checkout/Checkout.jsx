@@ -10,6 +10,10 @@
 //  3. Razorpay: open the payment popup; on success POST /verify, then go to
 //     the order page. If the popup is closed, the order waits on its page
 //     with a "Pay now" button.
+//
+// Client review 2026-12-14: phone and PIN boxes take digits only (letters
+// can't be typed), names/city take letters only, every field is checked when
+// you leave it, and State uses the site's own dropdown (Select).
 // -----------------------------------------------------------------------------
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -21,6 +25,8 @@ import { useSeo } from '../../hooks/useSeo.js';
 import { api } from '../../lib/api.js';
 import { payWithRazorpay } from '../../lib/razorpayCheckout.js';
 import { INDIAN_STATES } from '../../lib/states.js';
+import { clean, check } from '../../lib/validate.js';
+import Select from '../../components/shared/Select.jsx';
 import { rupees, totalsFor } from '../../lib/pricing.js';
 import { rememberOrder } from '../Order/recentOrders.js';
 import './Checkout.css';
@@ -29,15 +35,22 @@ const SAVED = 'prk_checkout_details';
 const EMPTY = { name: '', email: '', phone: '', line1: '', line2: '', city: '', state: '', pincode: '', note: '' };
 
 // Same rules as the server (server/src/lib/validate.js).
+/* One rule per field (lib/validate.js); '' means the value is fine. */
+const RULES = {
+  name: (v) => check.name(v, 'Full name'),
+  email: (v) => check.email(v),
+  phone: (v) => check.phone(v),
+  line1: (v) => (v.trim().length < 5 ? 'Please enter your house / street address.' : ''),
+  city: (v) => check.name(v, 'City'),
+  state: (v) => (v ? '' : 'Please choose your state.'),
+  pincode: (v) => check.pincode(v),
+};
+/* What may be typed into each box. */
+const CLEAN = { name: clean.name, email: clean.email, phone: clean.phone, city: clean.name, pincode: clean.pincode };
+
 function validate(f) {
   const e = {};
-  if (f.name.trim().length < 2) e.name = 'Please enter your full name.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = 'Please enter a valid email address.';
-  if (!/^(\+91[\s-]?)?[6-9]\d{9}$/.test(f.phone.replace(/[\s-]/g, ''))) e.phone = 'Please enter a valid 10-digit mobile number.';
-  if (f.line1.trim().length < 5) e.line1 = 'Please enter your house / street address.';
-  if (f.city.trim().length < 2) e.city = 'Please enter your city.';
-  if (!f.state) e.state = 'Please choose your state.';
-  if (!/^[1-9]\d{5}$/.test(f.pincode.trim())) e.pincode = 'Please enter a valid 6-digit PIN code.';
+  Object.entries(RULES).forEach(([k, rule]) => { const msg = rule(f[k] ?? ''); if (msg) e[k] = msg; });
   return e;
 }
 
@@ -112,15 +125,21 @@ export default function Checkout() {
     }
   };
 
-  const set = (k) => (e) => {
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const setValue = (k, v) => {
+    setForm((f) => ({ ...f, [k]: CLEAN[k] ? CLEAN[k](v) : v }));
     if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
+  };
+  const set = (k) => (e) => setValue(k, e.target.value);
+  // Check a field when the visitor leaves it (only once something is typed).
+  const blur = (k) => () => {
+    const msg = form[k] ? RULES[k]?.(form[k]) : '';
+    if (msg) setErrors((x) => ({ ...x, [k]: msg }));
   };
 
   const field = (k, label, props = {}, span = false) => (
     <label className={`field${errors[k] ? ' has-error' : ''}${span ? ' span-2' : ''}`}>
       <span>{label}</span>
-      <input className="input" value={form[k]} onChange={set(k)} aria-invalid={!!errors[k]} {...props} />
+      <input className="input" value={form[k]} onChange={set(k)} onBlur={blur(k)} aria-invalid={!!errors[k]} {...props} />
       {errors[k] && <p className="field-error">{errors[k]}</p>}
     </label>
   );
@@ -131,7 +150,7 @@ export default function Checkout() {
     const errs = validate(form);
     setErrors(errs);
     if (Object.keys(errs).length) {
-      document.querySelector('.field.has-error input, .field.has-error select')?.focus();
+      document.querySelector('.field.has-error input, .field.has-error button')?.focus();
       return;
     }
     setBusy(true);
@@ -213,7 +232,7 @@ export default function Checkout() {
               <div className="form-grid">
                 {field('name', 'Full name', { autoComplete: 'name', required: true }, true)}
                 {field('email', 'Email', { type: 'email', autoComplete: 'email', required: true })}
-                {field('phone', 'Mobile number', { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '10-digit mobile', required: true })}
+                {field('phone', 'Mobile number', { type: 'tel', autoComplete: 'tel-national', inputMode: 'numeric', pattern: '[6-9][0-9]{9}', placeholder: '10-digit mobile', required: true })}
               </div>
             </section>
 
@@ -223,15 +242,11 @@ export default function Checkout() {
                 {field('line1', 'House / flat, street', { autoComplete: 'address-line1', required: true }, true)}
                 {field('line2', 'Area, landmark (optional)', { autoComplete: 'address-line2' }, true)}
                 {field('city', 'City', { autoComplete: 'address-level2', required: true })}
-                <label className={`field${errors.state ? ' has-error' : ''}`}>
-                  <span>State</span>
-                  <select className="select" value={form.state} onChange={set('state')} autoComplete="address-level1" required>
-                    <option value="">Choose…</option>
-                    {INDIAN_STATES.map((s) => <option key={s}>{s}</option>)}
-                  </select>
+                <div className={`field${errors.state ? ' has-error' : ''}`}>
+                  <Select label="State" showLabel placeholder="Choose…" value={form.state} invalid={!!errors.state} onChange={(v) => setValue('state', v)} options={INDIAN_STATES.map((st) => ({ value: st, label: st }))} />
                   {errors.state && <p className="field-error">{errors.state}</p>}
-                </label>
-                {field('pincode', 'PIN code', { inputMode: 'numeric', maxLength: 6, autoComplete: 'postal-code', required: true })}
+                </div>
+                {field('pincode', 'PIN code', { inputMode: 'numeric', maxLength: 6, pattern: '[1-9][0-9]{5}', autoComplete: 'postal-code', placeholder: '6 digits', required: true })}
                 <label className="field span-2">
                   <span>Note for us <small>(optional: gift wrap, delivery time…)</small></span>
                   <textarea className="textarea" rows={2} maxLength={300} value={form.note} onChange={set('note')} />

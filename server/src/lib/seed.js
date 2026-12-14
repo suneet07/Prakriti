@@ -26,7 +26,7 @@ import { slugify } from '../routes/admin/products.js';
 
 /* The storefront's fixed routes, for Admin > SEO > Page SEO. */
 export const FIXED_PAGES = [
-  ['/', 'Home'], ['/shop', 'Shop products'], ['/journal', 'Gifting Journal'], ['/corporate-orders', 'Corporate orders'],
+  ['/', 'Home'], ['/shop', 'Shop products'], ['/about', 'About Prakritik'], ['/journal', 'Gifting Journal'], ['/corporate-orders', 'Corporate orders'],
   ['/contact', 'Contact us'], ['/faqs', 'FAQs'], ['/track-order', 'Track order'],
   ['/shipping-policy', 'Shipping policy'], ['/returns-refunds', 'Returns & refunds'], ['/privacy-policy', 'Privacy policy'], ['/terms', 'Terms & conditions'],
 ];

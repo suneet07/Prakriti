@@ -1,16 +1,16 @@
 /* /corporate-orders */
-.corpage__label { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--maroon); }
-.corpage__offers { margin: clamp(28px, 3vw, 44px) 0 clamp(36px, 4vw, 64px); padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); }
+.corpage__label { margin: 0 0 14px; font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--maroon); }
+.corpage__offers { margin: clamp(18px, 1.95vw, 29px) 0 clamp(23px, 2.6vw, 42px); padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 0.78vw, 12px); }
 .corpage__offers li { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius); }
 .corpage__offers img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-out); }
 .corpage__offers li:hover img { transform: scale(1.06); }
-.corpage__offers span { position: absolute; inset: auto 0 0; padding: 40px 16px 16px; background: linear-gradient(transparent, rgb(20 36 26 / 0.85)); color: #fff; font-weight: 700; font-size: 15.5px; line-height: 1.25; }
+.corpage__offers span { position: absolute; inset: auto 0 0; padding: 40px 16px 16px; background: linear-gradient(transparent, rgb(20 36 26 / 0.85)); color: #fff; font-weight: 700; font-size: var(--fs-body); line-height: 1.25; }
 
-.corpage__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 90px); align-items: start; }
+.corpage__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(18px, 3.25vw, 58px); align-items: start; }
 .corpage__how { position: sticky; top: calc(var(--nav-h) + 20px); }
 .corpage__how ol { margin: 0 0 22px; padding: 0; list-style: none; display: grid; gap: 14px; }
-.corpage__how li { display: flex; gap: 16px; align-items: baseline; font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 1.8vw, 28px); }
-.corpage__how li b { font-size: 14px; color: var(--moss); }
+.corpage__how li { display: flex; gap: 16px; align-items: baseline; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-h3); }
+.corpage__how li b { font-size: var(--fs-label); color: var(--moss); }
 .corpage__how p { color: var(--muted); }
 .corpage__direct a { color: var(--forest); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .corpage__form { display: grid; gap: 18px; }

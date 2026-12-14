@@ -43,6 +43,18 @@ export default function Corporate() {
     ['inset(0% 5% 0% 5% round 48px)', 'inset(0% 0% 0% 0% round 0px)']
   );
 
+  // Client review 2026-12-14: "the image at centre takes a few milliseconds
+  // to load". Each offering photo used to download only when its turn came,
+  // so it appeared a beat late. Now all five are fetched up front (and the
+  // files were re-compressed, ~60% smaller), so every switch is instant.
+  useEffect(() => {
+    CORPORATE.offerings.forEach((o) => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = o.img;
+    });
+  }, []);
+
   // Auto-advance the offerings while visible and not hovered.
   useEffect(() => {
     if (reduce || paused || !inView) return undefined;
@@ -63,7 +75,7 @@ export default function Corporate() {
       <div className="container corp__grid">
         {/* ================= Left: pitch ================= */}
         <div className="corp__pitch">
-          <SectionLabel n="04" light>{CORPORATE.label}</SectionLabel>
+          <SectionLabel n="03" light>{CORPORATE.label}</SectionLabel>
           <MaskWords as="h2" className="corp__title" text={CORPORATE.title} />
           <Reveal as="p" className="corp__intro" delay={0.15}>{CORPORATE.intro}</Reveal>
           <Reveal as="p" className="corp__help" delay={0.25}>{CORPORATE.help}</Reveal>
@@ -110,6 +122,7 @@ export default function Corporate() {
                   key={current.img}
                   src={current.img}
                   alt=""
+                  decoding="async"
                   style={{ objectPosition: current.pos }}
                   initial={reduce ? false : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.25 }}
                   animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}

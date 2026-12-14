@@ -5,6 +5,11 @@
 // Same editorial design language as /login: warm paper, deep forest green,
 // Bricolage Grotesque display type, pill inputs/buttons, and a craft story
 // panel on the left. Wired to POST /api/auth/register + Google OAuth.
+//
+// Client review 2026-12-14: the mobile field accepted letters. Now every field
+// uses lib/validate.js: phone takes digits only (max 10, numeric keypad),
+// name takes letters only, email can't contain spaces, and each field shows
+// its error as soon as you leave it.
 // -----------------------------------------------------------------------------
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -18,13 +23,12 @@ import {
   useTransform,
 } from 'motion/react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { clean, check } from '../../lib/validate.js';
 import RotatingBadge from '../../components/Hero/RotatingBadge.jsx';
 import '../Login/Login.css';
 import './Register.css';
 
 const EASE = [0.22, 1, 0.36, 1];
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const MOBILE_RE = /^(\+91[\s-]?)?[6-9]\d{9}$/;
 const GOOGLE_READY = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
 
 const NOTES = [
@@ -261,6 +265,9 @@ export default function Register() {
     if (serverError) setServerError('');
   };
 
+  // Show a field's error when the visitor leaves it (not only on submit).
+  const blurCheck = (key, msg) => { if (msg) setErrors((x) => ({ ...x, [key]: msg })); };
+
   const onSubmit = async (e) => {
     e.preventDefault();
     const next = {};
@@ -268,12 +275,14 @@ export default function Register() {
     const cleanEmail = email.trim();
     const cleanPhone = phone.trim();
 
-    if (cleanName.length < 2) next.name = 'Enter your full name.';
-    if (!EMAIL_RE.test(cleanEmail)) next.email = 'Enter a valid email address.';
-    if (cleanPhone && !MOBILE_RE.test(cleanPhone.replace(/\s/g, ''))) {
-      next.phone = 'Enter a valid 10-digit mobile number.';
-    }
-    if (password.length < 8) next.password = 'Use at least 8 characters.';
+    // Same rules as the blur checks below (lib/validate.js).
+    const rules = {
+      name: check.name(cleanName, 'Full name'),
+      email: check.email(cleanEmail),
+      phone: check.phone(cleanPhone, { optional: true }),
+      password: password.length < 8 ? 'Use at least 8 characters.' : '',
+    };
+    Object.entries(rules).forEach(([k, msg]) => { if (msg) next[k] = msg; });
 
     setErrors(next);
     setServerError('');
@@ -314,7 +323,9 @@ export default function Register() {
                     autoComplete="name"
                     placeholder="Your full name"
                     value={name}
-                    onChange={(e) => { setName(e.target.value); clearFieldError('name'); }}
+                    maxLength={60}
+                    onChange={(e) => { setName(clean.name(e.target.value)); clearFieldError('name'); }}
+                    onBlur={() => blurCheck('name', name && check.name(name, 'Full name'))}
                     aria-invalid={!!errors.name}
                     aria-describedby={errors.name ? 'reg-name-error' : undefined}
                   />
@@ -327,7 +338,8 @@ export default function Register() {
                     autoComplete="email"
                     placeholder="you@example.com"
                     value={email}
-                    onChange={(e) => { setEmail(e.target.value); clearFieldError('email'); }}
+                    onChange={(e) => { setEmail(clean.email(e.target.value)); clearFieldError('email'); }}
+                    onBlur={() => blurCheck('email', email && check.email(email))}
                     aria-invalid={!!errors.email}
                     aria-describedby={errors.email ? 'reg-email-error' : undefined}
                   />
@@ -342,11 +354,13 @@ export default function Register() {
                   <input
                     id="reg-phone"
                     type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    placeholder="98765 43210"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    placeholder="10-digit mobile"
+                    pattern="[6-9][0-9]{9}"
                     value={phone}
-                    onChange={(e) => { setPhone(e.target.value); clearFieldError('phone'); }}
+                    onChange={(e) => { setPhone(clean.phone(e.target.value)); clearFieldError('phone'); }}
+                    onBlur={() => blurCheck('phone', check.phone(phone, { optional: true }))}
                     aria-invalid={!!errors.phone}
                     aria-describedby={errors.phone ? 'reg-phone-error' : undefined}
                   />
@@ -366,6 +380,7 @@ export default function Register() {
                     placeholder="Choose a password"
                     value={password}
                     onChange={(e) => { setPassword(e.target.value); clearFieldError('password'); }}
+                    onBlur={() => blurCheck('password', password && password.length < 8 ? 'Use at least 8 characters.' : '')}
                     aria-invalid={!!errors.password}
                     aria-describedby={errors.password ? 'reg-password-error' : undefined}
                   />

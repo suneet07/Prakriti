@@ -23,14 +23,14 @@
 }
 
 .register__opt {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 500;
   color: var(--muted);
 }
 
 .register__hint {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 
@@ -39,5 +39,5 @@
 }
 
 .story--register .story__title {
-  font-size: clamp(48px, 4.8vw, 90px);
+  font-size: var(--fs-h1);
 }

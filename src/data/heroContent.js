@@ -12,7 +12,7 @@
 export const NAV_LINKS = [
   { label: 'Home', href: '#top' },
   { label: 'Shop Products', href: '/shop', hasMenu: true }, // opens category menu
-  { label: 'About Prakritik', href: '#about' },
+  { label: 'About Prakritik', href: '/about' }, // own page (was the #about home section)
   { label: 'Corporate Orders', href: '/corporate-orders' },
   { label: 'Journal', href: '/journal' },
 ];

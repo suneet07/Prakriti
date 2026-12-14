@@ -22,7 +22,7 @@
   font-family: var(--font-display);
   font-variation-settings: var(--opsz-small);
   font-weight: 700;
-  font-size: 21px;
+  font-size: var(--fs-h3);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--forest);
@@ -30,7 +30,7 @@
 
 .logo__by {
   margin-top: 4px;
-  font-size: 10.5px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.04em;
   color: var(--muted);
 }

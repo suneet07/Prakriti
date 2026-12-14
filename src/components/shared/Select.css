@@ -1,0 +1,70 @@
+/* =============================================================================
+   Select.css: the site's own dropdown (components/shared/Select.jsx).
+   Same height, border and focus ring as .input so it sits neatly in forms.
+   ============================================================================= */
+.xsel { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.xsel__label { font-size: var(--fs-label); font-weight: 600; }
+
+/* The closed box */
+.xsel__btn {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: var(--fs-body);
+  text-align: left;
+  color: var(--ink);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.xsel__btn:hover { border-color: var(--moss); }
+.xsel.is-open .xsel__btn,
+.xsel__btn:focus-visible { outline: none; border-color: var(--forest); box-shadow: 0 0 0 4px rgb(31 61 44 / 0.1); }
+.xsel.is-invalid .xsel__btn { border-color: var(--maroon); }
+.xsel__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xsel__value.is-placeholder { color: var(--muted); }
+.xsel__chev { width: 12px; height: 12px; flex: none; color: var(--muted); transition: transform 0.25s var(--ease-out); }
+.xsel.is-open .xsel__chev { transform: rotate(180deg); }
+
+/* The open menu */
+.xsel__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  min-width: 200px;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 22px 44px -22px rgb(20 42 30 / 0.35);
+  transform-origin: top center;
+}
+.xsel__list:focus { outline: none; }
+.xsel__opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: var(--fs-label);
+  cursor: pointer;
+}
+.xsel__opt.is-active { background: var(--paper-soft); color: var(--forest); }
+.xsel__opt.is-selected { font-weight: 600; color: var(--forest); }
+.xsel__opt svg { width: 16px; height: 16px; flex: none; }
+
+/* Compact pill version (shop toolbar "Sort") */
+.xsel--pill .xsel__btn { min-height: 44px; border-radius: 999px; padding: 0 18px; font-size: var(--fs-label); font-weight: 600; }
+.xsel--pill .xsel__list { left: auto; right: 0; }

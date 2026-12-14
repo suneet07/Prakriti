@@ -4,7 +4,7 @@
    ============================================================================= */
 .spot {
   position: relative;
-  height: 170vh;              /* shorter scroll: the zoom is over quickly */
+  height: 130vh;              /* shorter scroll: the zoom is over quickly (less dead scrolling) */
 }
 
 .spot__stage {
@@ -25,7 +25,7 @@
   font-weight: 700;
   font-stretch: 86%;
   font-variation-settings: 'opsz' 96;
-  font-size: clamp(34px, 4.4vw, 84px);
+  font-size: var(--fs-h2);
   line-height: 0.95;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -79,13 +79,13 @@
   z-index: 4;
 }
 .spot__copy {
-  padding-bottom: clamp(26px, 3.4vw, 52px);
+  padding-bottom: clamp(17px, 2.21vw, 34px);
   padding-inline: calc(var(--gutter) + 3%);
   color: #fff;
 }
 .spot__kicker {
   margin: 0 0 14px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -97,7 +97,7 @@
   font-weight: 700;
   font-stretch: 86%;
   font-variation-settings: 'opsz' 96;
-  font-size: clamp(40px, 5.6vw, 104px);
+  font-size: var(--fs-h1);
   line-height: 0.9;
   letter-spacing: -0.03em;
 }
@@ -107,12 +107,12 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-top: clamp(18px, 2vw, 30px);
+  margin-top: clamp(12px, 1.3vw, 20px);
 }
 .spot__body {
   margin: 0;
   max-width: 460px;
-  font-size: clamp(16px, 1.3vw, 20px);
+  font-size: var(--fs-lede);
   line-height: 1.5;
   color: rgb(255 255 255 / 0.88);
 }

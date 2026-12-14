@@ -10,22 +10,26 @@
   border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0;
 }
 .footer__inner {
-  padding-top: clamp(40px, 4.5vw, 72px);
-  padding-bottom: 28px;
+  padding-top: clamp(23px, 2.6vw, 39px);
+  padding-bottom: 24px;
 }
 
 .footer__top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: clamp(21px, 2.6vw, 47px);
+  align-items: start;
 }
+.footer__brand { display: flex; flex-direction: column; gap: 14px; }
+.footer__contact { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: var(--fs-label); color: rgb(230 237 223 / 0.8); }
+.footer__contact a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .footer__tagline {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
   font-stretch: 86%;
   font-variation-settings: 'opsz' 96;
-  font-size: clamp(32px, 3.4vw, 60px);
+  font-size: var(--fs-h2);
   line-height: 1.02;
   letter-spacing: -0.02em;
   color: #fff;
@@ -39,16 +43,17 @@
 }
 .footer__col-title {
   margin: 0 0 16px;
-  font-size: 12.5px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--turmeric);
 }
 .footer__col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.footer__col-title { margin-bottom: 14px; }
 .footer__col a {
   position: relative;
-  font-size: 15.5px;
+  font-size: var(--fs-body);
   color: rgb(230 237 223 / 0.82);
   transition: color 0.3s;
 }
@@ -68,21 +73,19 @@
 .footer__col a:hover { color: #fff; }
 .footer__col a:hover::after { transform: scaleX(1); }
 
-/* Wordmark: sits above the menus, moderate size (was full-width). */
+/* Wordmark: normal heading size at the top of the brand column (was a
+   giant centred row that left lots of empty space). */
 .footer__mark {
   display: flex;
-  justify-content: center;
-  margin: 0 0 clamp(28px, 3vw, 48px);
-  padding-bottom: clamp(20px, 2.4vw, 36px);
-  border-bottom: 1px solid rgb(230 237 223 / 0.14);
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-stretch: 78%;
+  font-stretch: 86%;
   font-variation-settings: 'opsz' 96;
-  font-size: clamp(56px, 10vw, 170px);
-  line-height: 0.8;
-  letter-spacing: -0.02em;
-  color: #3d7352;
+  font-size: var(--fs-h2);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #8fb57a;
   white-space: nowrap;
 }
 .footer__mark-m {
@@ -98,13 +101,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
-  margin-top: 24px;
-  padding-top: 22px;
+  margin-top: clamp(18px, 1.95vw, 29px);
+  padding-top: 20px;
   border-top: 1px solid rgb(230 237 223 / 0.14);
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: rgb(230 237 223 / 0.65);
 }
 .footer__bottom p { margin: 0; }
+@media (min-width: 561px) {
+  .footer__bottom { padding-right: 76px; }   /* keep "Back to top" clear of the floating WhatsApp button */
+}
 .footer__top-btn {
   display: inline-flex;
   align-items: center;
@@ -114,7 +120,7 @@
   border-radius: 999px;
   border: 1px solid rgb(230 237 223 / 0.3);
   color: #fff;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 600;
   transition: background 0.3s, color 0.3s;
 }
@@ -122,10 +128,17 @@
 .footer__top-btn:hover { background: #fff; color: var(--forest-deep); }
 .footer__top-btn:hover svg { transform: translateY(-3px); }
 
-@media (max-width: 900px) {
+/* Laptops / tablets: brand on top, the 4 link columns get the full width
+   (the email address overflowed its column at 1024px). */
+@media (max-width: 1180px) {
   .footer__top { grid-template-columns: minmax(0, 1fr); }
 }
+.footer__col a { overflow-wrap: anywhere; }
+/* Phones: 2 link columns side by side, bottom bar stacked and centred. */
 @media (max-width: 560px) {
-  .footer__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .footer__col:first-child { grid-column: 1 / -1; }
+  .footer { border-radius: 24px 24px 0 0; }
+  .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+  .footer__col a { font-size: var(--fs-label); }
+  .footer__bottom { flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+  .footer__top-btn { order: -1; margin-bottom: 6px; }
 }

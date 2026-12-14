@@ -2,19 +2,23 @@
 // -----------------------------------------------------------------------------
 // Site footer (deep forest).
 //
-//  P R A K R I T I K   <- wordmark, letters rise one by one
-//  tagline                Shop | Help | Prakritik | Contact columns
+//  Prakritik (wordmark)      Shop | Help | Legal | More columns
+//  tagline + contact
 //  ───────────────────────────────────────────────────────────────────
 //  An initiative of Sarvpriye Foundation       © 2026    [Back to top ↑]
 //
-// Animations:
-//   - the footer content slides up from slightly below while the footer
-//     scrolls into view (feels like it's revealed from under the page)
-//   - wordmark letters rise out of a mask, staggered, the first time
-//     it comes into view
+// Client review 2026-12-14 ("so much empty space on the footer", "mobile
+// footer is still off"): the giant centred wordmark row is gone; the
+// wordmark now sits at a normal size above the tagline, beside the link
+// columns, so the footer is about half as tall. On phones the links are a
+// tidy 2-column grid and the bottom bar is stacked and centred.
+// The scroll "slide" of the content was removed too (it pushed the content
+// off its grid on phones).
+//
+// Animation: wordmark letters rise out of a mask the first time it is seen.
 // -----------------------------------------------------------------------------
 import { useRef } from 'react';
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { useLenis } from '../../hooks/useLenis.jsx';
 import { EASE } from '../shared/motionKit.jsx';
@@ -37,11 +41,6 @@ export default function Footer() {
   const markRef = useRef(null);
   const markIn = useInView(markRef, { once: true, margin: '0px 0px -5% 0px' });
 
-  // Content eases down a little (48px) while the footer enters; a % offset
-  // hid the wordmark on tall phone footers.
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-  const innerY = useTransform(scrollYProgress, [0, 1], ['-48px', '0px']);
-
   // Smooth in-page links (same behaviour as the navbar).
   const go = (e, href) => {
     if (!href.startsWith('#') || href === '#') return;
@@ -59,7 +58,7 @@ export default function Footer() {
   const menuCols = MENU_COLS
     .map(([key, title]) => ({
       title,
-      links: (site?.menus?.[key] || []).map((m) => ({ label: m.title, href: m.url })),
+      links: (site?.menus?.[key] || []).map((m) => ({ label: m.title, href: m.url === '#about' || m.url === '/#about' ? '/about' : m.url })),
     }))
     .filter((c) => c.links.length > 0);
   const columns = menuCols.length >= 2 ? menuCols : FOOTER.columns;
@@ -76,30 +75,30 @@ export default function Footer() {
 
   return (
     <footer ref={ref} className="footer">
-      <motion.div className="container footer__inner" style={reduce ? undefined : { y: innerY }}>
-        {/* ---------- Wordmark (first, above the menus) ---------- */}
-        <p ref={markRef} className="footer__mark" aria-label={site?.settings?.general?.siteName || 'Prakritik'}>
-          {letters.map((ch, i) => (
-            <span className="footer__mark-m" key={i} aria-hidden="true">
-              <motion.span
-                initial={reduce ? false : { y: '105%' }}
-                animate={markIn || reduce ? { y: '0%' } : undefined}
-                transition={{ duration: 1.1, ease: EASE, delay: i * 0.05 }}
-              >
-                {ch}
-              </motion.span>
-            </span>
-          ))}
-        </p>
-
+      <div className="container footer__inner">
         {/* ---------- Top: tagline + link columns ---------- */}
         <div className="footer__top">
-          <div>
+          <div className="footer__brand">
+            {/* Wordmark */}
+            <p ref={markRef} className="footer__mark" aria-label={site?.settings?.general?.siteName || 'Prakritik'}>
+              {letters.map((ch, i) => (
+                <span className="footer__mark-m" key={i} aria-hidden="true">
+                  <motion.span
+                    initial={reduce ? false : { y: '105%' }}
+                    animate={markIn || reduce ? { y: '0%' } : undefined}
+                    transition={{ duration: 1.1, ease: EASE, delay: i * 0.05 }}
+                  >
+                    {ch}
+                  </motion.span>
+                </span>
+              ))}
+            </p>
+
             <p className="footer__tagline">
               {hf?.footerAbout ? hf.footerAbout : <>Products with Purpose.<br /><span>Livelihoods with Dignity.</span></>}
             </p>
             {(ct?.phone || ct?.email || socials.length > 0) && (
-              <p style={{ marginTop: 14, fontSize: 13.5, opacity: 0.8, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
+              <p className="footer__contact">
                 {ct?.phone && <a href={`tel:${ct.phone}`}>{ct.phone}</a>}
                 {ct?.email && <a href={`mailto:${ct.email}`}>{ct.email}</a>}
                 {socials.map(([label, url]) => <a key={label} href={url} target="_blank" rel="noreferrer">{label}</a>)}
@@ -138,7 +137,7 @@ export default function Footer() {
             </svg>
           </button>
         </div>
-      </motion.div>
+      </div>
     </footer>
   );
 }

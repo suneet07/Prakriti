@@ -7,8 +7,8 @@
    ============================================================================= */
 .hero {
   position: relative;
-  padding-top: clamp(20px, 3vw, 44px);
-  padding-bottom: clamp(28px, 3.4vw, 56px);
+  padding-top: clamp(13px, 1.95vw, 29px);
+  padding-bottom: clamp(18px, 2.21vw, 36px);
   overflow-x: clip; /* drifting headline lines never cause sideways scroll */
 }
 
@@ -19,7 +19,7 @@
   font-weight: 700;
   font-stretch: 86%;                 /* slightly condensed: bigger type, same width */
   font-variation-settings: 'opsz' 96; /* display cut of Bricolage */
-  font-size: clamp(46px, 6.7vw, 128px);
+  font-size: var(--fs-hero);
   line-height: 1;
   letter-spacing: -0.018em;
   color: var(--ink);
@@ -74,15 +74,15 @@
 .hero__lower {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: clamp(24px, 3vw, 56px);
-  margin-top: clamp(28px, 3.2vw, 52px);
+  gap: clamp(16px, 1.95vw, 36px);
+  margin-top: clamp(18px, 2.08vw, 34px);
 }
 
 .hero__copy {
   display: flex;
   flex-direction: column;
   gap: 22px;
-  padding-top: clamp(8px, 2vw, 32px);
+  padding-top: clamp(5px, 1.3vw, 21px);
   max-width: 440px;
 }
 
@@ -92,7 +92,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -107,7 +107,7 @@
 
 .hero__intro {
   margin: 0;
-  font-size: clamp(18px, 1.45vw, 22px);
+  font-size: var(--fs-lede);
   line-height: 1.5;
   color: var(--ink);
   text-wrap: pretty;
@@ -131,7 +131,7 @@
   min-height: 56px;
   padding: 0 28px;
   border-radius: 999px;
-  font-size: 16px;
+  font-size: var(--fs-body);
   font-weight: 600;
   white-space: nowrap;
   transition: color 0.4s var(--ease-out), border-color 0.4s, transform 0.2s;
@@ -264,7 +264,7 @@
 
 /* Phones: both headline lines left-aligned, bigger type, simpler collage. */
 @media (max-width: 640px) {
-  .hero__title { font-size: clamp(40px, 12.5vw, 64px); }
+  .hero__title { font-size: var(--fs-hero); }
   .hero__line--2 { justify-content: flex-start; }
   .hero__collage { height: 96vw; }
   .shot--weaver { left: 0; top: 0; width: 58%; height: 66%; }

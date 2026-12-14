@@ -2,6 +2,8 @@
 // -----------------------------------------------------------------------------
 // /contact: ways to reach us + a message form (POST /api/contact, saved in
 // MongoDB for the team).
+// Client review 2026-12-14: fields validated in the browser (lib/validate.js),
+// phone digits only (10), topic uses the site's own dropdown.
 // -----------------------------------------------------------------------------
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -9,6 +11,8 @@ import Footer from '../../components/Footer/Footer.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { CONTACT } from '../../data/pages.js';
 import { api } from '../../lib/api.js';
+import { clean, check, validate } from '../../lib/validate.js';
+import Select from '../../components/shared/Select.jsx';
 import './Info.css';
 
 const TOPICS = ['An order', 'A product', 'Corporate / bulk', 'Something else'];
@@ -24,10 +28,21 @@ export default function Contact() {
     if (user) setForm((f) => ({ ...f, name: f.name || user.name || '', email: f.email || user.email || '' }));
   }, [user]);
 
-  const set = (k) => (e) => { setForm((f) => ({ ...f, [k]: e.target.value })); setErrors((x) => ({ ...x, [k]: undefined })); };
+  const CLEAN = { name: clean.name, email: clean.email, phone: clean.phone };
+  const RULES = {
+    name: (v) => check.name(v),
+    email: (v) => check.email(v),
+    phone: (v) => check.phone(v, { optional: true }),
+    message: (v) => check.minLength(v, 10, 'Message'),
+  };
+  const setValue = (k, v) => { setForm((f) => ({ ...f, [k]: CLEAN[k] ? CLEAN[k](v) : v })); setErrors((x) => ({ ...x, [k]: undefined })); };
+  const set = (k) => (e) => setValue(k, e.target.value);
+  const blur = (k) => () => { const msg = form[k] ? RULES[k]?.(form[k]) : ''; if (msg) setErrors((x) => ({ ...x, [k]: msg })); };
 
   const submit = async (e) => {
     e.preventDefault();
+    const found = validate(Object.fromEntries(Object.entries(RULES).map(([k, r]) => [k, r(form[k])])));
+    if (Object.keys(found).length) { setErrors(found); return; }
     setState({ busy: true, error: '', sent: false });
     try {
       await api('/contact', { method: 'POST', body: form });
@@ -67,14 +82,14 @@ export default function Contact() {
             ) : (
               <>
                 <div className="form-grid">
-                  <label className={`field${errors.name ? ' has-error' : ''}`}><span>Name</span><input className="input" value={form.name} onChange={set('name')} autoComplete="name" />{err('name')}</label>
-                  <label className={`field${errors.email ? ' has-error' : ''}`}><span>Email</span><input className="input" type="email" value={form.email} onChange={set('email')} autoComplete="email" />{err('email')}</label>
-                  <label className="field"><span>Phone <small>(optional)</small></span><input className="input" type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" /></label>
-                  <label className="field"><span>About</span><select className="select" value={form.topic} onChange={set('topic')}>{TOPICS.map((t) => <option key={t}>{t}</option>)}</select></label>
+                  <label className={`field${errors.name ? ' has-error' : ''}`}><span>Name</span><input className="input" value={form.name} onChange={set('name')} onBlur={blur('name')} autoComplete="name" maxLength={60} />{err('name')}</label>
+                  <label className={`field${errors.email ? ' has-error' : ''}`}><span>Email</span><input className="input" type="email" value={form.email} onChange={set('email')} onBlur={blur('email')} autoComplete="email" />{err('email')}</label>
+                  <label className={`field${errors.phone ? ' has-error' : ''}`}><span>Phone <small>(optional)</small></span><input className="input" type="tel" inputMode="numeric" placeholder="10-digit mobile" value={form.phone} onChange={set('phone')} onBlur={blur('phone')} autoComplete="tel-national" />{err('phone')}</label>
+                  <div className="field"><Select label="About" showLabel value={form.topic} onChange={(v) => setValue('topic', v)} options={TOPICS.map((t) => ({ value: t, label: t }))} /></div>
                   {form.topic === 'An order' && (
-                    <label className="field span-2"><span>Order number <small>(optional)</small></span><input className="input" placeholder="PRK-XXXXXX" value={form.orderNumber} onChange={(e) => setForm({ ...form, orderNumber: e.target.value.toUpperCase() })} /></label>
+                    <label className="field span-2"><span>Order number <small>(optional)</small></span><input className="input" placeholder="PRK-XXXXXX" value={form.orderNumber} maxLength={12} onChange={(e) => setForm({ ...form, orderNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '') })} /></label>
                   )}
-                  <label className={`field span-2${errors.message ? ' has-error' : ''}`}><span>Message</span><textarea className="textarea" rows={5} maxLength={3000} value={form.message} onChange={set('message')} />{err('message')}</label>
+                  <label className={`field span-2${errors.message ? ' has-error' : ''}`}><span>Message</span><textarea className="textarea" rows={5} maxLength={3000} value={form.message} onChange={set('message')} onBlur={blur('message')} />{err('message')}</label>
                 </div>
                 <button className="sbtn sbtn--solid sbtn--block" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send message'}</button>
                 {state.error && <p className="notice notice--err" role="alert">{state.error}</p>}

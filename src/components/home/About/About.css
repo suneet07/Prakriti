@@ -4,7 +4,7 @@
 .about__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 6vw, 120px);
+  gap: clamp(21px, 3.9vw, 78px);
 }
 
 /* Title stays in view while the right column scrolls past. */
@@ -12,14 +12,14 @@
   position: sticky;
   top: calc(var(--nav-h) + 40px);
 }
-.about__title { font-size: clamp(40px, 4.8vw, 92px); }
+.about__title { font-size: var(--fs-h1); }
 .about__title .mask-words + .mask-words { margin-top: 0.12em; }
 
 .about__right {
   display: flex;
   flex-direction: column;
-  gap: clamp(36px, 4vw, 64px);
-  padding-top: clamp(0px, 4vw, 70px);
+  gap: clamp(23px, 2.6vw, 42px);
+  padding-top: clamp(0px, 2.6vw, 46px);
 }
 
 /* Large reading text that fills in on scroll. */
@@ -28,7 +28,7 @@
   font-family: var(--font-display);
   font-variation-settings: 'opsz' 32;
   font-weight: 500;
-  font-size: clamp(22px, 2vw, 34px);
+  font-size: var(--fs-h3);
   line-height: 1.3;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -61,7 +61,7 @@
 .about__chip {
   min-height: 44px;
   padding: 0 20px;
-  font-size: 15px;
+  font-size: var(--fs-body);
   background: var(--paper);
   border: 1.5px solid var(--forest);
 }
@@ -70,7 +70,7 @@
   margin: 0;
   padding-left: 22px;
   border-left: 3px solid var(--turmeric);
-  font-size: clamp(17px, 1.3vw, 20px);
+  font-size: var(--fs-lede);
   color: var(--muted);
 }
 
@@ -94,7 +94,7 @@
   display: flex;
   align-items: center;
   width: max-content;
-  gap: clamp(20px, 2.4vw, 44px);
+  gap: clamp(13px, 1.56vw, 29px);
   padding-inline: var(--gutter);
   will-change: transform;
 }
@@ -106,7 +106,7 @@
 }
 .hands__kicker {
   margin: 0 0 18px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -118,13 +118,13 @@
   font-weight: 700;
   font-stretch: 86%;
   font-variation-settings: 'opsz' 96;
-  font-size: clamp(40px, 4.6vw, 88px);
+  font-size: var(--fs-h1);
   line-height: 0.98;
   letter-spacing: -0.02em;
 }
 .hands__hint {
   margin: 26px 0 0;
-  font-size: 15px;
+  font-size: var(--fs-body);
   color: var(--muted);
 }
 .hands__hint span {
@@ -159,12 +159,11 @@
   display: flex;
   gap: 10px;
   margin-top: 14px;
-  font-family: var(--font-display);
-  font-variation-settings: 'opsz' 32;
+  font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 18px;
+  font-size: var(--fs-lede);
 }
-.hand-card figcaption span { color: var(--moss); font-size: 13px; padding-top: 4px; }
+.hand-card figcaption span { color: var(--moss); font-size: var(--fs-caption); padding-top: 4px; }
 
 .hands__progress {
   position: absolute;
@@ -189,7 +188,7 @@
 }
 
 /* Narrow phones: plain horizontally scrollable strip with hidden scrollbar. */
-.hands--static .hands__stage { position: relative; height: auto; padding-block: clamp(44px, 6vw, 80px); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
+.hands--static .hands__stage { position: relative; height: auto; padding-block: clamp(29px, 3.9vw, 52px); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
 .hands--static .hands__stage::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .hands--static .hands__track > * { scroll-snap-align: start; scroll-margin-inline: var(--gutter); }
 

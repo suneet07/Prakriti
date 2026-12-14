@@ -9,6 +9,7 @@
 //   /order/:number?k=      order confirmation / details (secret link)
 //   /track-order           look up an order by number + email/phone
 //   /account/orders        signed-in customer's orders
+//   /about                 About Prakritik (own page since 2026-12-14)
 //   /corporate-orders      corporate & bulk quote form
 //   /contact  /faqs        help
 //   /shipping-policy  /returns-refunds  /privacy-policy  /terms
@@ -42,6 +43,7 @@ import Checkout from './pages/Checkout/Checkout.jsx';
 import Order from './pages/Order/Order.jsx';
 import Track from './pages/Track/Track.jsx';
 import MyOrders from './pages/Account/MyOrders.jsx';
+import AboutPage from './pages/About/AboutPage.jsx';
 import CorporateOrders from './pages/Corporate/CorporateOrders.jsx';
 import Contact from './pages/Info/Contact.jsx';
 import Faqs from './pages/Info/Faqs.jsx';
@@ -109,6 +111,7 @@ function Store() {
           <Route path="/order/:number" element={<Order />} />
           <Route path="/track-order" element={<Track />} />
           <Route path="/account/orders" element={<MyOrders />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/corporate-orders" element={<CorporateOrders />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/faqs" element={<Faqs />} />

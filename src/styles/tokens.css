@@ -42,9 +42,25 @@
   --opsz-small: 'opsz' 14;
   --font-sans: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
+  /* ---- Type scale (client review 2026-12-14: "fonts look noisy") ----
+     The whole storefront uses exactly TWO families and the sizes below.
+       Bricolage Grotesque (--font-display): headings only (hero, H1, H2, H3).
+       Hanken Grotesk (--font-sans): everything else, including product
+       names, prices, buttons, labels, nav and footer links.
+     Never write a raw px font-size in a component: pick one of these. */
+  --fs-hero: clamp(44px, 6.4vw, 120px);   /* home hero headline, footer wordmark, impact numbers */
+  --fs-h1: clamp(36px, 4.6vw, 80px);      /* page titles + home section headings */
+  --fs-h2: clamp(26px, 2.8vw, 44px);      /* sub-section headings */
+  --fs-h3: clamp(19px, 1.5vw, 24px);      /* card / block headings */
+  --fs-lede: clamp(16px, 1.2vw, 18px);    /* subheading / intro paragraph */
+  --fs-body: 16px;                        /* body text, inputs, buttons */
+  --fs-label: 14px;                       /* form labels, nav links, small UI */
+  --fs-caption: 12.5px;                   /* captions, chips, badges, meta */
+  --fs-micro: 11px;                       /* tiny counters (cart badge) only */
+
   /* ---- Layout ---- */
   --container: 1680px;                        /* max content width: near full-bleed on laptops */
-  --gutter: clamp(18px, 3.6vw, 64px);         /* side padding, fluid */
+  --gutter: clamp(16px, 2.6vw, 44px);         /* side padding, fluid (tightened: client wants less empty space) */
   --nav-h: 76px;                              /* navbar height */
   --radius: 20px;                             /* soft corners on tiles */
 

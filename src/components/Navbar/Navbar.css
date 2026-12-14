@@ -33,7 +33,7 @@
 .nav__links {
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2.4vw, 36px);
+  gap: clamp(12px, 1.56vw, 23px);
 }
 
 .nav__item,
@@ -42,7 +42,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 15px;
+  font-size: var(--fs-body);
   font-weight: 500;
   padding: 10px 0;
 }
@@ -81,6 +81,7 @@
 .nav__dropdown {
   position: absolute;
   top: 100%;
+  z-index: 5;
   left: -18px;
   min-width: 250px;
   padding: 10px;
@@ -95,20 +96,19 @@
   transform: translateY(8px);
   transition: opacity 0.25s, transform 0.35s var(--ease-out), visibility 0.25s;
 }
-.nav__item--menu:hover .nav__dropdown,
-.nav__item--menu:focus-within .nav__dropdown {
+.nav__item--menu.is-open .nav__dropdown {   /* opened by state in Navbar.jsx */
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
 }
-.nav__item--menu:hover .nav__chev {
+.nav__item--menu.is-open .nav__chev {
   transform: rotate(180deg);
 }
 
 .nav__dropdown a {
   padding: 10px 12px;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
 .nav__dropdown a:hover {
   background: var(--paper-soft);
@@ -164,7 +164,7 @@
   height: 12px;
 }
 .nav__acct-name { margin: 0; font-weight: 700; }
-.nav__acct-email { margin: 2px 0 14px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+.nav__acct-email { margin: 2px 0 14px; font-size: var(--fs-label); color: var(--muted); overflow-wrap: anywhere; }
 .nav__acct-out {
   width: 100%;
   height: 40px;
@@ -203,7 +203,7 @@
   border-radius: 999px;
   background: var(--turmeric);
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   border: 2px solid var(--paper);
 }
@@ -237,27 +237,44 @@
 .nav__burger[aria-expanded='true'] span:first-child { transform: translateY(3.5px) rotate(45deg); }
 .nav__burger[aria-expanded='true'] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
 
-/* ---------- Mobile sheet ---------- */
+/* ---------- Mobile sheet ----------
+   Rebuilt 2026-12-14 ("in mobile version the navbar is totally off"):
+   white sheet under the bar, one link per row with dividers, category chips,
+   account links at the bottom. Scrolls on its own if the phone is short. */
 .nav__sheet {
   position: fixed;
-  inset: var(--nav-h) 0 0 0;
-  background: var(--forest);
-  color: #fff;
-  padding: 32px var(--gutter);
+  left: 0;
+  right: 0;
+  top: var(--sheet-top, var(--nav-h));   /* set from Navbar.jsx when opening */
+  bottom: 0;
+  z-index: 85;            /* above the floating WhatsApp button, below the cart drawer */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 24px;
+  padding: 8px var(--gutter) 32px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
 }
-.nav__sheet a {
+.nav__sheet-list { margin: 0; padding: 0; list-style: none; }
+.nav__sheet-list li { border-bottom: 1px solid var(--line); }
+.nav__sheet-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
   font-family: var(--font-display);
-  font-size: clamp(34px, 9vw, 52px);
-  line-height: 1.2;
+  font-weight: 650;
+  font-size: var(--fs-h3);
 }
-.nav__sheet-cats {
-  margin-top: auto;
-  font-size: 14px;
-  opacity: 0.75;
-}
+.nav__sheet-list svg { width: 14px; height: 14px; color: var(--muted); }
+.nav__sheet-heading { margin: 0 0 -12px; font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--forest); }
+.nav__sheet-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav__sheet-cats a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); font-size: var(--fs-label); font-weight: 500; }
+.nav__sheet-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line); }
+.nav__sheet-user { margin: 0; font-size: var(--fs-label); color: var(--muted); }
+.nav__sheet-user b { color: var(--ink); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
@@ -271,22 +288,33 @@
     display: block;
   }
 }
+@media (max-width: 960px) {
+  :root { --nav-h: 64px; }   /* slimmer bar on phones / tablets */
+  .nav__actions { gap: 8px; }
+  .nav__cart, .nav__burger { width: 42px; height: 42px; }
+  .nav__burger span:first-child { top: 17px; }
+  .nav__burger span:last-child { top: 24px; }
+}
 @media (max-width: 420px) {
   .logo__by { display: none; }
 }
 
-/* Account row inside the mobile menu sheet. */
+/* Account rows inside the mobile menu sheet (were forest on forest before,
+   so they were invisible). */
 .nav__sheet-acct {
-  align-self: flex-start;
-  margin-top: 8px;
-  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  font-size: var(--fs-body);
   font-weight: 600;
-  color: var(--forest);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--ink);
 }
+.nav__sheet-acct--solid { background: var(--forest); border-color: var(--forest); color: #fff; }
 
 /* Account menu links (My orders, Track an order) */
-.nav__acct-link { display: block; padding: 8px 0; font-size: 14.5px; font-weight: 600; border-top: 1px solid var(--line); }
+.nav__acct-link { display: block; padding: 8px 0; font-size: var(--fs-label); font-weight: 600; border-top: 1px solid var(--line); }
 .nav__acct-link:hover { color: var(--forest); }
 .nav__acct-link + .nav__acct-out, .nav__acct-link:last-of-type { margin-bottom: 12px; }

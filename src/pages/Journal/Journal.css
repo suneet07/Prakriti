@@ -1,27 +1,168 @@
-/* /journal and /journal/:slug */
-.jlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3vw, 48px); }
-.jlist--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.jcard { display: grid; gap: 18px; align-content: start; }
-.jcard--lead { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); }
-.jcard__img { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--paper-soft); }
-.jcard__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
-.jcard:hover .jcard__img img { transform: scale(1.05); }
-.jcard__body h2 { margin: 6px 0 10px; font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 2vw, 32px); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
-.jcard--lead .jcard__body h2 { font-size: clamp(30px, 3.4vw, 54px); }
-.jcard__body h2 a:hover { color: var(--forest); }
-.jcard__body > p { margin: 0 0 14px; color: var(--muted); line-height: 1.6; }
-.jcard__meta { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--moss); }
-.jcard__more { font-weight: 700; color: var(--forest); }
+/* =============================================================================
+   /journal and /journal/:slug
+   Reworked 2026-12-14 from client review (list header balance, post layout).
+   ============================================================================= */
 
-.jpost__head { max-width: 980px; margin-bottom: clamp(24px, 3vw, 40px); }
-.jpost__head .page-title { margin-top: 12px; font-size: clamp(34px, 4.4vw, 72px); }
-.jpost__hero { aspect-ratio: 21 / 9; overflow: hidden; border-radius: 24px; }
+/* ---------- List page (remade: dense, little white space) ---------- */
+.jl { padding-block: clamp(14px, 1.8vw, 26px) clamp(28px, 3vw, 44px); }
+
+/* Header: title left, intro right, one short row */
+.jl__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 32px; margin-bottom: clamp(14px, 1.6vw, 22px); }
+.jl__head .crumbs { margin-bottom: 8px; }
+.jl__title { margin: 0; font-family: var(--font-display); font-size: var(--fs-h1); font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; }
+.jl__title em { font-style: normal; font-weight: 300; color: var(--forest); }
+.jl__lede { margin: 0; max-width: 46ch; font-size: var(--fs-lede); color: var(--muted); }
+.jl__lede span { display: block; margin-top: 4px; font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--moss); }
+
+.jl-meta { margin: 0; font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.04em; color: var(--moss); }
+
+/* Lead + side column, equal height */
+.jl__grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+
+/* Lead story: photo fills the card, text on a dark gradient at the bottom */
+.jl-lead { position: relative; min-height: 440px; border-radius: var(--radius); overflow: hidden; background: var(--forest); }
+.jl-lead__link { position: absolute; inset: 0; display: block; color: #fff; }
+.jl-lead img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
+.jl-lead:hover img { transform: scale(1.04); }
+.jl-lead__text { position: absolute; inset: auto 0 0; padding: clamp(18px, 2vw, 30px); background: linear-gradient(transparent, rgb(12 26 18 / 0.88) 45%); }
+.jl-lead .jl-meta { color: #cfe0c2; }
+.jl-lead h2 { margin: 6px 0 8px; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+.jl-lead__excerpt { margin: 0 0 10px; max-width: 56ch; color: rgb(255 255 255 / 0.85); line-height: 1.5; }
+.jl-lead__more { font-size: var(--fs-label); font-weight: 700; }
+.jl__gifts-head .jl-lead__more { color: var(--forest); }
+
+/* Side column: story rows + help box */
+.jl__side { display: grid; gap: 14px; align-content: stretch; grid-auto-rows: auto; }
+.jl-row { display: grid; grid-template-columns: clamp(110px, 11vw, 170px) minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); }
+.jl-row__img { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: var(--paper-soft); }
+.jl-row__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease-out); }
+.jl-row:hover .jl-row__img img { transform: scale(1.06); }
+.jl-row h2 { margin: 4px 0 6px; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+.jl-row h2 a:hover { color: var(--forest); }
+.jl-row__excerpt { margin: 0; font-size: var(--fs-label); color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.jl-help { display: grid; align-content: center; gap: 12px; padding: 18px; border-radius: var(--radius); background: var(--paper-soft); border: 1px solid var(--line); }
+.jl-help p { margin: 0; color: var(--muted); }
+.jl-help b { color: var(--ink); }
+.jl-help div { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Gift picks */
+.jl__gifts { margin-top: clamp(22px, 2.4vw, 36px); }
+.jl__gifts-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.jl__gifts-head .h-sub { margin: 0; }
+.jl__gifts-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Tablets and small laptops (up to 1024px): stack the lead story above the
+   other stories, all full width (side by side the rows got too narrow). */
+@media (max-width: 1024px) {
+  .jl__grid { grid-template-columns: minmax(0, 1fr); }
+  /* Full width at every phone/tablet size. (aspect-ratio + max-height made the
+     browser shrink the card's WIDTH to keep the ratio, leaving a gap on the right.)
+     A fixed, fluid height keeps it full width instead. */
+  .jl-lead { width: 100%; min-height: 0; aspect-ratio: auto; height: clamp(380px, 105vw, 540px); }
+}
+/* Story meta (category · date) always on one line */
+.jl-row .jl-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Post page ---------- */
+.jpost__progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 60;
+  height: 3px;
+  background: var(--forest);
+  transform-origin: 0 50%;
+}
+.jpost__crumbs li:last-child { max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Centred header */
+.jpost__head { max-width: 860px; margin: clamp(8px, 1.3vw, 18px) auto clamp(18px, 2.21vw, 31px); text-align: center; }
+.jpost__cat { display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px; border-radius: 999px; background: var(--sage); color: var(--forest-deep); font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.04em; }
+.jpost__head .page-title { margin: 18px 0 0; font-size: var(--fs-h1); }
+.jpost__meta { margin: 18px 0 0; font-size: var(--fs-label); color: var(--muted); white-space: pre-wrap; }
+.jpost__lede { margin: 18px auto 0; max-width: 60ch; font-size: var(--fs-lede); line-height: 1.6; color: var(--ink); }
+
+/* Wide photo */
+.jpost__hero { max-width: 1180px; margin-inline: auto; aspect-ratio: 16 / 7; overflow: hidden; border-radius: 24px; background: var(--paper-soft); }
 .jpost__hero img { width: 100%; height: 100%; object-fit: cover; }
-.jpost__body { max-width: 720px; margin: clamp(36px, 5vw, 72px) auto 0; font-size: clamp(17px, 1.2vw, 19px); }
-.jpost__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
-.jpost__gifts, .jpost__more { margin-top: clamp(40px, 4.5vw, 72px); }
 
+/* Share rail + reading column */
+.jpost__layout {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 700px) 64px;  /* rail | text | balance */
+  justify-content: center;
+  gap: clamp(10px, 1.95vw, 31px);
+  margin-top: clamp(21px, 2.93vw, 42px);
+}
+.jpost__share { position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.jpost__share > span { font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.jpost__share a, .jpost__share button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); color: var(--forest); transition: background 0.25s, border-color 0.25s; }
+.jpost__share a:hover, .jpost__share button:hover { background: var(--paper-soft); border-color: var(--moss); }
+.jpost__share svg { width: 20px; height: 20px; }
+.jpost__copied { font-style: normal; font-size: var(--fs-caption); color: var(--forest); text-align: center; }
+
+/* Reading text */
+.jpost__body { max-width: 700px; margin: 0; font-size: var(--fs-lede); line-height: 1.75; }
+.jpost__body > p:first-child::first-letter,
+.jpost__body > div:not(.jpost__end) > p:first-child::first-letter {   /* not the closing call-out box */   /* drop cap */
+  float: left;
+  margin: 0.06em 0.12em 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 3.4em;
+  line-height: 0.85;
+  color: var(--forest);
+}
+.jpost__body h2 { margin: 1.4em 0 0.5em; padding-top: 0.8em; border-top: 1px solid var(--line); font-size: var(--fs-h3); }
+.jpost__body ul { padding: 0; list-style: none; }
+.jpost__body li { position: relative; margin-bottom: 0.9em; padding-left: 1.6em; }
+.jpost__body li::before { content: ''; position: absolute; left: 0.2em; top: 0.7em; width: 8px; height: 8px; border-radius: 50%; background: var(--moss); }
+.jpost__body b, .jpost__body strong { color: var(--forest-deep); }
+.jpost__body blockquote { padding: 1em 1.4em; border-left: 0; border-radius: 16px; background: var(--paper-soft); font-size: var(--fs-h3); }
+.jpost__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+/* Closing call-out */
+.jpost__end { margin-top: 26px; padding: 24px; border-radius: var(--radius); background: var(--paper-soft); border: 1px solid var(--line); }
+.jpost__end p { margin: 0 0 16px; font-weight: 600; }
+.jpost__end div { display: flex; flex-wrap: wrap; gap: 10px; }
+/* .prose a (underlined forest text) was hiding the button labels */
+.jpost__end .sbtn { text-decoration: none; }
+.jpost__end .sbtn--solid { color: #fff; }
+.jpost__end .sbtn--line { color: var(--ink); }
+.jpost__end .sbtn--line:hover { color: #fff; }
+
+.jpost__gifts, .jpost__more { margin-top: clamp(31px, 3.25vw, 52px); padding-top: clamp(18px, 1.95vw, 29px); border-top: 1px solid var(--line); }
+.jpost__gifts-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.jpost__gifts .h-sub, .jpost__more .h-sub { margin: 0 0 12px; }
+.jpost__more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+@media (max-width: 1180px) {
+  .jl__gifts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .jpost__gifts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .jpost__layout { grid-template-columns: minmax(0, 1fr); }
+  /* Share buttons become a small row above the text */
+  .jpost__share { position: static; flex-direction: row; justify-content: flex-start; }
+}
 @media (max-width: 860px) {
-  .jlist, .jlist--two, .jcard--lead { grid-template-columns: minmax(0, 1fr); }
+  .jpost__more-grid { grid-template-columns: minmax(0, 1fr); }
+  .jl__gifts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
   .jpost__hero { aspect-ratio: 4 / 3; }
+  .jpost__gifts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .jpost__head { text-align: left; }
+}
+@media (max-width: 560px) {
+  .jpost__end .sbtn { flex: 1 1 100%; }
+  .jl-help .sbtn { flex: 1; }
+  /* Phone rows: thumbnail top-aligned with the text, one-line meta (no ragged wrap) */
+  .jl-row { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 8px; align-items: start; }
+  .jl-row .jl-meta, .jl-lead .jl-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jl-row h2 { font-size: var(--fs-lede); }
+  .jl-lead__excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Article breadcrumb: drop the long title crumb so the trail stays on one line */
+  .jpost__crumbs li:last-child { display: none; }
+  .jl__gifts-head { align-items: center; }
 }

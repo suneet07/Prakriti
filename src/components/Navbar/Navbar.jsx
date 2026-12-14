@@ -5,9 +5,16 @@
 //    dropdown). Right: search, account, My Cart (count badge).
 //  - Hides when scrolling DOWN, slides back when scrolling UP (uses Lenis).
 //  - Below 960px the links collapse into a full-screen menu (burger button).
+//  - Client review 2026-12-14:
+//      * the Shop Products dropdown now closes the moment a link is clicked or
+//        the page changes (it used to stay open because the mouse was still
+//        hovering it);
+//      * the mobile menu was rebuilt: white sheet, tidy list with dividers,
+//        categories as real links, account links readable.
 //  - Anchor links scroll smoothly through lenis.scrollTo().
 // -----------------------------------------------------------------------------
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Logo from '../Logo/Logo.jsx';
@@ -19,11 +26,15 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useSite } from '../../context/SiteContext.jsx';
 import './Navbar.css';
 
+/* Menus saved in the admin before 2026-12-14 still point at the old home
+   section (#about); send them to the About page instead. */
+const fixAbout = (url) => (url === '#about' || url === '/#about' ? '/about' : url);
+
 export default function Navbar() {
   const { categories: CATEGORIES } = useCatalog();
   const { site } = useSite();
   const navLinks = site?.menus?.header_main?.length
-    ? site.menus.header_main.map((m) => ({ label: m.title, href: m.url, hasMenu: m.url === '/shop' || m.url === '#shop' }))
+    ? site.menus.header_main.map((m) => ({ label: m.title, href: fixAbout(m.url), hasMenu: m.url === '/shop' || m.url === '#shop' }))
     : NAV_LINKS;
   // Live cart count (product cards call addItem in CartContext).
   const { count: cartCount, openCart } = useCart();
@@ -36,6 +47,29 @@ export default function Navbar() {
   const [hidden, setHidden] = useState(false);     // slid up out of view?
   const [scrolled, setScrolled] = useState(false); // past the top? (adds border)
   const [menuOpen, setMenuOpen] = useState(false); // mobile menu open?
+  const [ddOpen, setDdOpen] = useState(false);     // desktop "Shop Products" dropdown open?
+  const { search } = useLocation();
+
+  // Any page change closes every menu and drops focus from the dropdown link,
+  // so nothing stays open on the next page.
+  useEffect(() => {
+    setDdOpen(false);
+    setMenuOpen(false);
+    setAcctOpen(false);
+    if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.nav')) document.activeElement.blur();
+  }, [pathname, search]);
+
+  // Lock page scroll while the mobile menu is open, and start the sheet right
+  // under the bar (the announcement strip may or may not be showing above it).
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const bar = document.querySelector('.nav');
+    if (bar) document.documentElement.style.setProperty('--sheet-top', `${Math.max(0, bar.getBoundingClientRect().bottom)}px`);
+    lenis?.stop();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { lenis?.start(); document.body.style.overflow = prev; };
+  }, [menuOpen, lenis]);
 
   // Show/hide on scroll direction. useCallback keeps the subscription stable.
   const onScroll = useCallback(({ scroll, direction }) => {
@@ -57,6 +91,7 @@ export default function Navbar() {
     if (href.startsWith('/')) {
       e.preventDefault();
       setMenuOpen(false);
+      setDdOpen(false);
       navigate(href);
       return;
     }
@@ -85,9 +120,18 @@ export default function Navbar() {
         <nav className="nav__links" aria-label="Main">
           {navLinks.map((link) =>
             link.hasMenu ? (
-              // Dropdown opens on hover AND keyboard focus (focus-within in CSS).
-              <div className="nav__item nav__item--menu" key={link.label}>
-                <a href={link.href} onClick={(e) => go(e, link.href)} aria-haspopup="true">
+              // Dropdown opens on hover and keyboard focus, and closes as soon
+              // as a link inside is clicked (state, not CSS :hover).
+              <div
+                className={`nav__item nav__item--menu${ddOpen ? ' is-open' : ''}`}
+                key={link.label}
+                onMouseEnter={() => setDdOpen(true)}
+                onMouseLeave={() => setDdOpen(false)}
+                onFocus={() => setDdOpen(true)}
+                onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDdOpen(false); }}
+                onKeyDown={(e) => { if (e.key === 'Escape') setDdOpen(false); }}
+              >
+                <a href={link.href} onClick={(e) => go(e, link.href)} aria-haspopup="true" aria-expanded={ddOpen}>
                   {link.label}
                   <svg viewBox="0 0 12 12" aria-hidden="true" className="nav__chev">
                     <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -191,43 +235,64 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* ---------- Mobile menu (animated in/out) ---------- */}
-      <AnimatePresence>
+      {/* ---------- Mobile menu (animated in/out) ----------
+          Rendered into <body> through a portal: the bar's backdrop-filter
+          makes it the containing block for position:fixed children, which
+          squeezed the old menu into the 76px bar ("navbar totally off"). */}
+      {createPortal(<AnimatePresence>
         {menuOpen && (
           <motion.nav
             className="nav__sheet"
             aria-label="Mobile"
-            initial={{ clipPath: 'inset(0 0 100% 0)' }}
-            animate={{ clipPath: 'inset(0 0 0% 0)' }}
-            exit={{ clipPath: 'inset(0 0 100% 0)' }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            data-lenis-prevent
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
-            {navLinks.map((link, i) => (
-              <motion.a
-                key={link.label}
-                href={link.href}
-                onClick={(e) => go(e, link.href)}
-                initial={{ y: 24, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.15 + i * 0.06, duration: 0.5 }}
-              >
-                {link.label}
-              </motion.a>
-            ))}
-            {/* Account row in the mobile menu (the avatar is hidden on small screens). */}
-            {user ? (
-              <button type="button" className="nav__sheet-acct" onClick={() => { setMenuOpen(false); signOut(); }}>
-                Sign out ({user.name || user.email})
-              </button>
-            ) : (
-              <Link className="nav__sheet-acct" to="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
-            )}
-            {user && <Link className="nav__sheet-acct" to="/account/orders" onClick={() => setMenuOpen(false)}>My orders</Link>}
-            <Link className="nav__sheet-acct" to="/track-order" onClick={() => setMenuOpen(false)}>Track an order</Link>
-            <p className="nav__sheet-cats">{CATEGORIES.map((c) => c.name).join('  ·  ')}</p>
+            {/* Main links: one per row, with a divider, sized for thumbs. */}
+            <ul className="nav__sheet-list">
+              {navLinks.map((link, i) => (
+                <motion.li
+                  key={link.label}
+                  initial={{ y: 16, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.1 + i * 0.05, duration: 0.4 }}
+                >
+                  <a href={link.href} onClick={(e) => go(e, link.href)}>
+                    {link.label}
+                    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3 7.5 6 4.5 9" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+                  </a>
+                </motion.li>
+              ))}
+            </ul>
+
+            {/* Categories as tappable chips (were plain text before). */}
+            <p className="nav__sheet-heading">Shop by category</p>
+            <div className="nav__sheet-cats">
+              {CATEGORIES.map((c) => (
+                <a key={c.slug} href={`/shop?category=${c.slug}`} onClick={(e) => go(e, `/shop?category=${c.slug}`)}>{c.name}</a>
+              ))}
+            </div>
+
+            {/* Account + orders */}
+            <div className="nav__sheet-foot">
+              {user ? (
+                <>
+                  <p className="nav__sheet-user">Signed in as <b>{user.name || user.email}</b></p>
+                  <Link className="nav__sheet-acct" to="/account/orders" onClick={() => setMenuOpen(false)}>My orders</Link>
+                </>
+              ) : (
+                <Link className="nav__sheet-acct nav__sheet-acct--solid" to="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
+              )}
+              <Link className="nav__sheet-acct" to="/track-order" onClick={() => setMenuOpen(false)}>Track an order</Link>
+              {user && (
+                <button type="button" className="nav__sheet-acct" onClick={() => { setMenuOpen(false); signOut(); }}>Sign out</button>
+              )}
+            </div>
           </motion.nav>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </header>
   );
 }
