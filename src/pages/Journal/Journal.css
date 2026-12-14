@@ -146,5 +146,12 @@
 @media (max-width: 560px) {
   .jpost__end .sbtn { flex: 1 1 100%; }
   .jl-help .sbtn { flex: 1; }
-  .jl-row { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 8px; }
+  /* Phone rows: thumbnail top-aligned with the text, one-line meta (no ragged wrap) */
+  .jl-row { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 8px; align-items: start; }
+  .jl-row .jl-meta, .jl-lead .jl-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jl-row h2 { font-size: var(--fs-lede); }
+  .jl-lead__excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Article breadcrumb: drop the long title crumb so the trail stays on one line */
+  .jpost__crumbs li:last-child { display: none; }
+  .jl__gifts-head { align-items: center; }
 }

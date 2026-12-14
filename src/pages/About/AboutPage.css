@@ -157,6 +157,13 @@
   .ab-partners li + li { border-top: 1px solid var(--line); }
   .ab-partners li { padding: 14px 16px; }
   .ab-pillar { padding: 16px; }
-  .ab-intro__btns .sbtn, .ab-impact__btns, .ab-impact__btns .sbtn { flex: 1; }
-  .ab-impact__btns { width: 100%; }
+  .ab-intro__btns .sbtn { flex: 1; }
+  /* Impact band buttons: one per row, full width (side by side they touched the edges at 360px) */
+  .ab-impact__btns { width: 100%; flex-direction: column; }
+  .ab-impact__btns .sbtn { width: 100%; }
+}
+@media (max-width: 400px) {
+  /* Smallest phones: intro buttons stack too, so labels keep their padding */
+  .ab-intro__btns { flex-direction: column; }
+  .ab-intro__btns .sbtn { width: 100%; }
 }
