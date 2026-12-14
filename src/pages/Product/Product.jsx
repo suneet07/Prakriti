@@ -25,6 +25,7 @@ import { useSite } from '../../context/SiteContext.jsx';
 import { useSeo } from '../../hooks/useSeo.js';
 import { MAX_QTY_PER_ITEM, SHIPPING, percentOff, rupees } from '../../lib/pricing.js';
 import { api } from '../../lib/api.js';
+import { clean, check, validate } from '../../lib/validate.js';
 import './Product.css';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -63,7 +64,30 @@ function ProductView({ product }) {
   const off = percentOff(product.price, product.originalPrice);
   const canPersonalise = product.personalization.length > 0;
 
+  // Product structured data (Google can show price, stock and stars).
+  // useMemo: same object between renders, so useSeo doesn't re-run.
+  const productSchema = useMemo(() => ({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    image: [`${window.location.origin}${product.img}`],
+    description: product.shortDescription || '',
+    sku: product.sku || product.slug,
+    brand: { '@type': 'Brand', name: 'Prakritik' },
+    category: product.categoryName,
+    offers: {
+      '@type': 'Offer',
+      url: `${window.location.origin}/product/${product.slug}`,
+      priceCurrency: 'INR',
+      price: product.price,
+      availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      itemCondition: 'https://schema.org/NewCondition',
+    },
+    ...(product.rating && product.reviewCount ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: product.rating, reviewCount: product.reviewCount } } : {}),
+  }), [product]);
+
   useSeo({
+    schema: productSchema,
     title: product.name,
     description: product.shortDescription || product.description?.replace(/<[^>]+>/g, ' ').slice(0, 160),
     seo: product.seo,
@@ -329,8 +353,22 @@ function RfqForm({ product }) {
   const [err, setErr] = useState('');
   const [refNo, setRefNo] = useState('');
 
+  // Field rules (client review 2026-12-14): digits-only 10-digit mobile etc.
+  const [fieldErr, setFieldErr] = useState({});
+  const upd = (k, fn) => (e) => { setF({ ...f, [k]: fn ? fn(e.target.value) : e.target.value }); setFieldErr((x) => ({ ...x, [k]: undefined })); };
+  const fe = (k) => fieldErr[k] && <p className="field-error">{fieldErr[k]}</p>;
+
   const submit = async (e) => {
     e.preventDefault();
+    const found = validate({
+      name: check.name(f.name),
+      email: check.email(f.email),
+      phone: check.phone(f.phone),
+      quantity: check.integer(String(f.quantity), { min: 1, max: 100000 }),
+      location: f.location ? check.name(f.location, 'City') : '',
+    });
+    setFieldErr(found);
+    if (Object.keys(found).length) return;
     setBusy(true);
     setErr('');
     try {
@@ -354,15 +392,15 @@ function RfqForm({ product }) {
   }
 
   return (
-    <form className="panel" onSubmit={submit} style={{ padding: 20, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <form className="panel" onSubmit={submit} noValidate style={{ padding: 20, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <p style={{ fontWeight: 600, margin: 0 }}>Request a custom / bulk quote</p>
       <div className="form-grid">
-        <label className="field"><span>Your name *</span><input className="input" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-        <label className="field"><span>Email *</span><input className="input" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-        <label className="field"><span>Mobile (10 digits) *</span><input className="input" type="tel" required value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
-        <label className="field"><span>Quantity *</span><input className="input" type="number" min="1" required value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} /></label>
-        <label className="field"><span>Company / organisation</span><input className="input" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} /></label>
-        <label className="field"><span>City / location</span><input className="input" value={f.location} onChange={(e) => setF({ ...f, location: e.target.value })} /></label>
+        <label className={`field${fieldErr.name ? ' has-error' : ''}`}><span>Your name *</span><input className="input" required maxLength={60} value={f.name} onChange={upd('name', clean.name)} />{fe('name')}</label>
+        <label className={`field${fieldErr.email ? ' has-error' : ''}`}><span>Email *</span><input className="input" type="email" required value={f.email} onChange={upd('email', clean.email)} />{fe('email')}</label>
+        <label className={`field${fieldErr.phone ? ' has-error' : ''}`}><span>Mobile (10 digits) *</span><input className="input" type="tel" inputMode="numeric" required placeholder="10-digit mobile" value={f.phone} onChange={upd('phone', clean.phone)} />{fe('phone')}</label>
+        <label className={`field${fieldErr.quantity ? ' has-error' : ''}`}><span>Quantity *</span><input className="input" type="text" inputMode="numeric" required value={f.quantity} onChange={upd('quantity', clean.integer)} />{fe('quantity')}</label>
+        <label className="field"><span>Company / organisation</span><input className="input" maxLength={100} value={f.company} onChange={upd('company')} /></label>
+        <label className={`field${fieldErr.location ? ' has-error' : ''}`}><span>City / location</span><input className="input" maxLength={60} value={f.location} onChange={upd('location', clean.name)} />{fe('location')}</label>
       </div>
       <label className="field"><span>Requirements / customisation notes</span><textarea className="textarea" rows={3} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></label>
       {err && <p className="notice notice--err">{err}</p>}

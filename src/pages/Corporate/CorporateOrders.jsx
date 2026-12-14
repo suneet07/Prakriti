@@ -3,8 +3,14 @@
 // /corporate-orders: what we offer for organisations + "Request a quote" form.
 // The form posts to /api/quotes (saved in MongoDB) and shows the reference
 // number (Q-XXXXXX) the team will quote back.
+//
+// Client review 2026-12-14: every field now validates in the browser
+// (lib/validate.js): mobile = exactly 10 digits (letters can't be typed),
+// names/city = letters only, quantity = whole number, date = not in the past.
+// Errors show under each field when you leave it or press Submit. The two
+// dropdowns use the site's own Select instead of the browser menu.
 // -----------------------------------------------------------------------------
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import Footer from '../../components/Footer/Footer.jsx';
@@ -12,6 +18,9 @@ import { MaskWords } from '../../components/shared/motionKit.jsx';
 import { CORPORATE } from '../../data/homeContent.js';
 import { CONTACT } from '../../data/contact.js';
 import { api } from '../../lib/api.js';
+import Select from '../../components/shared/Select.jsx';
+import { useSeo } from '../../hooks/useSeo.js';
+import { clean, check, validate } from '../../lib/validate.js';
 import './CorporateOrders.css';
 
 const PURPOSES = ['Corporate gifting', 'Festive hampers', 'Employee welcome kits', 'Conference / event gifts', 'Wedding / return gifts', 'Something else'];
@@ -24,15 +33,38 @@ export default function CorporateOrders() {
   const [errors, setErrors] = useState({});
   const [state, setState] = useState({ busy: false, error: '', reference: '' });
 
-  useEffect(() => { document.title = 'Corporate & bulk orders | Prakritik'; }, []);
+  useSeo({ title: 'Corporate & bulk gifting orders', description: 'Curated corporate gifts, festive hampers and employee welcome kits made by women-led enterprises and artisans. Request a quote from Prakritik.' });
 
-  const set = (k) => (e) => {
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  // Per-field cleaner (what may be typed) and rule (what is valid).
+  const CLEAN = { name: clean.name, phone: clean.phone, email: clean.email, quantity: clean.integer, city: clean.name };
+  const RULES = {
+    name: (v) => check.name(v, 'Your name'),
+    company: (v) => check.required(v, 'Organisation'),
+    email: (v) => check.email(v),
+    phone: (v) => check.phone(v),
+    quantity: (v) => check.integer(v, { min: 1, max: 100000, label: 'Quantity' }),
+    neededBy: (v) => check.futureDate(v),
+    city: (v) => (v ? check.name(v, 'City') : ''),
+  };
+
+  const setValue = (k, v) => {
+    const value = CLEAN[k] ? CLEAN[k](v) : v;
+    setForm((f) => ({ ...f, [k]: value }));
     if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
   };
+  const set = (k) => (e) => setValue(k, e.target.value);
+  // Show a field's error as soon as the visitor leaves it.
+  const blur = (k) => () => { const msg = RULES[k]?.(form[k]); if (msg) setErrors((x) => ({ ...x, [k]: msg })); };
 
   const submit = async (e) => {
     e.preventDefault();
+    const found = validate(Object.fromEntries(Object.entries(RULES).map(([k, rule]) => [k, rule(form[k])])));
+    if (Object.keys(found).length) {
+      setErrors(found);
+      // Jump to the first field with a problem.
+      document.querySelector('.corpage__form .has-error input, .corpage__form .has-error button')?.focus();
+      return;
+    }
     setState({ busy: true, error: '', reference: '' });
     try {
       const d = await api('/quotes', { method: 'POST', body: form });
@@ -47,7 +79,7 @@ export default function CorporateOrders() {
   const field = (k, label, props = {}) => (
     <label className={`field${errors[k] ? ' has-error' : ''}`}>
       <span>{label}</span>
-      <input className="input" value={form[k]} onChange={set(k)} {...props} />
+      <input className="input" value={form[k]} onChange={set(k)} onBlur={blur(k)} aria-invalid={!!errors[k]} {...props} />
       {errors[k] && <p className="field-error">{errors[k]}</p>}
     </label>
   );
@@ -99,30 +131,28 @@ export default function CorporateOrders() {
             ) : (
               <>
                 <div className="form-grid">
-                  {field('name', 'Your name', { autoComplete: 'name' })}
-                  {field('company', 'Organisation', { autoComplete: 'organization' })}
-                  {field('email', 'Work email', { type: 'email', autoComplete: 'email' })}
-                  {field('phone', 'Mobile number', { type: 'tel', inputMode: 'tel', autoComplete: 'tel' })}
-                  <label className="field">
-                    <span>What is it for?</span>
-                    <select className="select" value={form.purpose} onChange={set('purpose')}>{PURPOSES.map((p) => <option key={p}>{p}</option>)}</select>
-                  </label>
-                  {field('quantity', 'Approx. quantity', { type: 'number', min: 1, inputMode: 'numeric' })}
-                  <label className="field">
-                    <span>Budget per unit</span>
-                    <select className="select" value={form.budget} onChange={set('budget')}>
-                      <option value="">Not sure yet</option>
-                      {BUDGETS.map((b) => <option key={b}>{b}</option>)}
-                    </select>
-                  </label>
+                  {field('name', 'Your name *', { autoComplete: 'name', maxLength: 60 })}
+                  {field('company', 'Organisation *', { autoComplete: 'organization', maxLength: 100 })}
+                  {field('email', 'Work email *', { type: 'email', autoComplete: 'email', placeholder: 'name@company.com' })}
+                  {/* text + numeric keypad, digits only, exactly 10 */}
+                  {field('phone', 'Mobile number *', { type: 'tel', inputMode: 'numeric', autoComplete: 'tel-national', placeholder: '10-digit mobile', pattern: '[6-9][0-9]{9}' })}
+                  <div className="field">
+                    <Select label="What is it for?" showLabel value={form.purpose} onChange={(v) => setValue('purpose', v)} options={PURPOSES.map((p) => ({ value: p, label: p }))} />
+                  </div>
+                  {field('quantity', 'Approx. quantity *', { type: 'text', inputMode: 'numeric', placeholder: 'e.g. 50' })}
+                  <div className="field">
+                    <Select label="Budget per unit" showLabel value={form.budget} onChange={(v) => setValue('budget', v)} options={[{ value: '', label: 'Not sure yet' }, ...BUDGETS.map((b) => ({ value: b, label: b }))]} />
+                  </div>
                   {field('neededBy', 'Needed by', { type: 'date', min: new Date().toISOString().slice(0, 10) })}
-                  <label className="field span-2">
+                  <label className={`field span-2${errors.city ? ' has-error' : ''}`}>
                     <span>Delivery city</span>
-                    <input className="input" value={form.city} onChange={set('city')} autoComplete="address-level2" />
+                    <input className="input" value={form.city} onChange={set('city')} onBlur={blur('city')} autoComplete="address-level2" maxLength={60} />
+                    {errors.city && <p className="field-error">{errors.city}</p>}
                   </label>
                   <label className="field span-2">
                     <span>Tell us more <small>(theme, branding, items you liked…)</small></span>
                     <textarea className="textarea" rows={4} maxLength={2000} value={form.message} onChange={set('message')} />
+                    <p className="field-hint">{form.message.length} / 2000</p>
                   </label>
                 </div>
                 <button className="sbtn sbtn--solid sbtn--block" disabled={state.busy}>{state.busy ? 'Sending…' : 'Request a quote'}</button>

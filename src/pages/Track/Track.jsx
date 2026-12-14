@@ -26,6 +26,14 @@ export default function Track() {
       setState({ busy: false, error: 'Please enter your order number and the email or phone you used.', order: null });
       return;
     }
+    // Email or a 10-digit mobile (client review 2026-12-14: validate every form field).
+    const c = contact.trim();
+    const isPhone = /^[\d\s+-]+$/.test(c);
+    const bad = isPhone ? /^(\+?91)?[6-9]\d{9}$/.test(c.replace(/[\s-]/g, '')) ? '' : 'Enter a valid 10-digit mobile number.' : /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(c) ? '' : 'Enter a valid email address.';
+    if (bad || !/^PRK-?[A-Z0-9]{4,}$/.test(number.trim())) {
+      setState({ busy: false, error: bad || 'Order numbers look like PRK-XXXXXX.', order: null });
+      return;
+    }
     setState({ busy: true, error: '', order: null });
     try {
       const d = await api('/orders/track', { method: 'POST', body: { orderNumber: number.trim(), contact: contact.trim() } });
@@ -45,8 +53,8 @@ export default function Track() {
         </header>
 
         <form className="track__form" onSubmit={submit} noValidate>
-          <label className="field"><span>Order number</span><input className="input" placeholder="PRK-XXXXXX" value={number} onChange={(e) => setNumber(e.target.value.toUpperCase())} /></label>
-          <label className="field"><span>Email or phone</span><input className="input" value={contact} onChange={(e) => setContact(e.target.value)} /></label>
+          <label className="field"><span>Order number</span><input className="input" placeholder="PRK-XXXXXX" value={number} maxLength={14} onChange={(e) => setNumber(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))} /></label>
+          <label className="field"><span>Email or phone</span><input className="input" value={contact} maxLength={120} placeholder="you@example.com or 10-digit mobile" onChange={(e) => setContact(e.target.value.replace(/\s{2,}/g, ' '))} /></label>
           <button className="sbtn sbtn--solid" disabled={state.busy}>{state.busy ? 'Looking…' : 'Track'}</button>
         </form>
 
