@@ -97,8 +97,19 @@ export async function createShipment(order, pkg) {
       selling_price: it.price,
     })),
     payment_method: order.payment.method === 'cod' ? 'COD' : 'Prepaid',
-    shipping_charges: order.shipping,
-    sub_total: order.total, // what the customer pays (COD amount to collect)
+    // AUDIT FIX (COD over-charge): Shiprocket works out the amount to collect
+    // as  sub_total + shipping_charges + transaction_charges - total_discount.
+    // We used to send sub_total = order TOTAL (already incl. delivery) AND the
+    // delivery fee again, so the courier would ask a COD customer for the
+    // delivery fee twice. Now the parts add up to exactly order.total:
+    //   sub_total            goods (incl. any GST added on top)
+    //   shipping_charges     delivery fee
+    //   transaction_charges  COD fee
+    //   total_discount       coupon discount
+    shipping_charges: order.shipping || 0,
+    transaction_charges: order.codFee || 0,
+    total_discount: order.discount || 0,
+    sub_total: order.total - (order.shipping || 0) - (order.codFee || 0) + (order.discount || 0),
     length: pkg.length,
     breadth: pkg.breadth,
     height: pkg.height,

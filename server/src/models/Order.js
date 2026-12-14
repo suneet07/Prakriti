@@ -23,6 +23,9 @@ const itemSchema = new mongoose.Schema(
     price: { type: Number, required: true }, // ₹ each, GST inclusive
     qty: { type: Number, required: true, min: 1 },
     gstRate: Number, // GST slab in % at the time of the order (for invoices)
+    // How many pieces were really taken off the product's stock for this line
+    // (see deductStock in services/catalog.js). Put back exactly this on cancel.
+    stockTaken: Number,
     personalization: {
       names: String,
       message: String,
@@ -142,7 +145,8 @@ orderSchema.methods.toPublic = function toPublic() {
     contact: this.contact,
     address: this.address,
     note: this.note,
-    items: this.items,
+    // Internal stock bookkeeping (stockTaken) is not for the customer.
+    items: this.items.map((it) => { const o = it.toObject ? it.toObject() : { ...it }; delete o.stockTaken; return o; }),
     subtotal: this.subtotal,
     shipping: this.shipping,
     total: this.total,

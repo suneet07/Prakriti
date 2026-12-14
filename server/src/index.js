@@ -29,6 +29,12 @@ if (config.missing.length) {
   process.exit(1);
 }
 
+if (config.weakSecrets.length) {
+  console.error(`\n[config] Weak secret(s) in server/.env: ${config.weakSecrets.join(', ')}`);
+  console.error('[config] Use 32+ random characters (see the generator command in .env.example).\n');
+  process.exit(1);
+}
+
 const app = express();
 app.disable('x-powered-by');
 

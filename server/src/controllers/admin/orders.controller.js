@@ -129,7 +129,12 @@ export async function updateOrderStatus(req, res, next) {
     const from = order.status;
     order.status = status;
     if (status === 'cancelled' || status === 'returned') await restoreStock(order);
-    if (status === 'placed') await deductStock(order);
+    if (status === 'placed') {
+      // Staff confirming an unpaid online order by hand: take stock now and
+      // flag any product that no longer has enough (see deductStock).
+      const { short } = await deductStock(order);
+      if (short.length) order.history.push({ status, note: `Not enough stock for: ${short.join(', ')}` });
+    }
     if (status === 'delivered' && order.payment.method === 'cod' && order.payment.status === 'pending') {
       order.payment.status = 'paid';
       order.payment.paidAt = new Date();

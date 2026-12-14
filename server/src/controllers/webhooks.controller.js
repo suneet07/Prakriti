@@ -8,9 +8,7 @@ import crypto from 'node:crypto';
 import { config } from '../config.js';
 import { Order } from '../models/Order.js';
 import { verifyWebhook } from '../services/razorpay.js';
-import { deductStock } from '../services/catalog.js';
-import { announce } from './orders.controller.js';
-import { getSettings } from '../models/Setting.js';
+import { markOrderPaid } from './orders.controller.js';
 
 const SR_TO_STATUS = {
   'PICKED UP': 'shipped',
@@ -32,17 +30,9 @@ export async function razorpayWebhook(req, res) {
     const refund = event.payload?.refund?.entity;
 
     if (event.event === 'payment.captured' && pay?.order_id) {
-      const order = await Order.findOne({ 'payment.razorpayOrderId': pay.order_id });
-      if (order && order.payment.status !== 'paid') {
-        order.payment.status = 'paid';
-        order.payment.razorpayPaymentId = pay.id;
-        order.payment.paidAt = new Date();
-        if (order.status === 'awaiting_payment') order.status = 'placed';
-        order.history.push({ status: order.status, note: 'Payment captured (Razorpay webhook)' });
-        await deductStock(order);
-        await order.save();
-        announce(order, await getSettings());
-      }
+      // Shared, race-safe "mark paid" (see markOrderPaid in orders.controller.js):
+      // if the browser's verify call already did it, this is a no-op.
+      await markOrderPaid(pay.order_id, pay.id, 'Razorpay webhook');
     }
 
     if (event.event === 'payment.failed' && pay?.order_id) {
@@ -79,11 +69,13 @@ export async function shiprocketWebhook(req, res) {
     if (order) {
       const status = String(b.current_status || b.shipment_status || '').toUpperCase();
       order.shipment.lastStatus = status;
-      order.shipment.events = (b.scans || []).slice(-50).map((s) => ({
-        at: new Date(s.date),
-        status: s.activity || s['sr-status-label'],
-        location: s.location,
-      }));
+      // AUDIT FIX: a scan with a missing / odd date used to become "Invalid
+      // Date", which made the whole save fail, so the status update was lost.
+      // Such scans now keep the time we received them instead.
+      order.shipment.events = (Array.isArray(b.scans) ? b.scans : []).slice(-50).map((s) => {
+        const at = new Date(s?.date);
+        return { at: Number.isNaN(at.getTime()) ? new Date() : at, status: String(s?.activity || s?.['sr-status-label'] || ''), location: String(s?.location || '') };
+      });
       const next = SR_TO_STATUS[status];
       if (next && next !== order.status && !['cancelled', 'returned'].includes(order.status)) {
         order.status = next;

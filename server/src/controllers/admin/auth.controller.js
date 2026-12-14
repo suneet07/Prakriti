@@ -40,6 +40,7 @@ export async function login(req, res, next) {
     req.session.regenerate(async (err) => {
       if (err) return next(err);
       req.session.staffId = staff._id.toString();
+      req.session.authAt = Date.now(); // compared with passwordChangedAt in requireStaff
       if (req.body?.remember) req.session.cookie.maxAge = 7 * 24 * 60 * 60 * 1000;
       staff.failedLogins = 0;
       staff.lockedUntil = undefined;
@@ -72,8 +73,13 @@ export async function changePassword(req, res, next) {
     const nextPw = typeof req.body?.next === 'string' ? req.body.next : '';
     const staff = await Staff.findById(req.staff._id).select('+passwordHash');
     if (!verifyPassword(current, staff.passwordHash)) return res.status(400).json({ error: 'Current password is wrong.', details: { current: 'Current password is wrong.' } });
+    if (nextPw.length > 128) return res.status(400).json({ error: 'Use 128 characters or fewer.', details: { next: 'Use 128 characters or fewer.' } });
     if (nextPw.length < 8) return res.status(400).json({ error: 'Use at least 8 characters.', details: { next: 'Use at least 8 characters.' } });
     staff.passwordHash = hashPassword(nextPw);
+    // Sign out the account's other sessions, but keep THIS one signed in.
+    const now = Date.now();
+    staff.passwordChangedAt = new Date(now);
+    req.session.authAt = now;
     await staff.save();
     await logActivity(req, 'auth.password', staff.email, `${staff.name} changed their password`);
     return res.json({ ok: true });
