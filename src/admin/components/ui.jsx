@@ -234,12 +234,25 @@ export function Tabs({ value, onChange, items }) {
   );
 }
 
-/* ---------- Search input ---------- */
-export function SearchInput({ value, onChange, placeholder = 'Search…', autoFocus }) {
+/* ---------- Search input ----------
+   Debounced (client review 2026-12-14): the box updates instantly while
+   typing, but onChange (which reloads the list from the API) only fires once
+   the user pauses for 300 ms, instead of on every key press. Clearing the box
+   (the "x" in a search field) applies straight away. */
+export function SearchInput({ value, onChange, placeholder = 'Search…', autoFocus, delay = 300 }) {
+  const [text, setText] = useState(value ?? '');
+  const last = useRef(value ?? '');
+  // Follow outside changes (e.g. tabs that reset the search).
+  useEffect(() => { if ((value ?? '') !== last.current) { last.current = value ?? ''; setText(value ?? ''); } }, [value]);
+  useEffect(() => {
+    if (text === last.current) return undefined;
+    const t = setTimeout(() => { last.current = text; onChange(text); }, text ? delay : 0);
+    return () => clearTimeout(t);
+  }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="a-search">
       <Icon name="search" size={16} />
-      <input className="a-input" type="search" value={value} placeholder={placeholder} autoFocus={autoFocus} onChange={(e) => onChange(e.target.value)} />
+      <input className="a-input" type="search" value={text} placeholder={placeholder} autoFocus={autoFocus} onChange={(e) => setText(e.target.value)} />
     </div>
   );
 }

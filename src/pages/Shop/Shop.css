@@ -1,77 +1,156 @@
 /* =============================================================================
    /shop
+   Client review 2026-12-14: filters moved behind a Filters button (panel),
+   narrower search, custom Sort dropdown, cleaner price filter spacing.
    ============================================================================= */
+
+/* ---------- Toolbar: [Filters] [search]          [Sort by ▾] ---------- */
 .shop__bar {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: clamp(24px, 3vw, 40px);
-  padding: 10px;
-  border-radius: 999px;
-  background: var(--paper-soft);
-  border: 1px solid var(--line);
+  margin-bottom: 16px;
 }
-.shop__search { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
-.shop__search svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
-.shop__search input { flex: 1; height: 44px; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
+.shop__filters-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  font-weight: 600;
+  font-size: var(--fs-label);
+  transition: background 0.25s, color 0.25s;
+}
+.shop__filters-btn svg { width: 18px; height: 18px; }
+.shop__filters-btn:hover,
+.shop__filters-btn.has-active { background: var(--ink); color: #fff; }
+.shop__filters-count {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--turmeric);
+  color: var(--ink);
+  font-size: var(--fs-micro);
+}
+
+/* Search: a compact pill, not the full page width any more. */
+.shop__search {
+  flex: 0 1 380px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--paper-soft);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.shop__search:focus-within { border-color: var(--forest); box-shadow: 0 0 0 4px rgb(31 61 44 / 0.1); }
+.shop__search svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.shop__search input { flex: 1; height: 100%; border: 0; background: none; font: inherit; font-size: var(--fs-label); color: var(--ink); }
 .shop__search input:focus { outline: none; }
-.shop__sort { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-.shop__sort .select { min-height: 44px; width: auto; padding: 8px 14px; border-radius: 999px; }
-.shop__filters-btn { display: none; height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--ink); font-weight: 600; font-size: 14px; }
 
-.shop__layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(24px, 3vw, 56px); align-items: start; }
-.shop__side { position: sticky; top: calc(var(--nav-h) + 20px); }
-.shop__count { margin: 0 0 20px; font-size: 14.5px; color: var(--muted); }
-.shop__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(16px, 1.6vw, 28px); row-gap: clamp(28px, 2.6vw, 44px); }
+.shop__sort { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.shop__sort-label { font-size: var(--fs-label); color: var(--muted); white-space: nowrap; }
+.shop__sort .xsel { width: 210px; }
 
-/* ---------- Filters ---------- */
-.sfilters { display: flex; flex-direction: column; gap: 26px; }
-.sfilters fieldset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
-.sfilters legend { margin-bottom: 10px; padding: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--forest); }
-.sfilters__cat { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; text-align: left; font-size: 15px; transition: background 0.2s; }
-.sfilters__cat span { color: var(--muted); font-size: 13px; }
+/* Applied-filter chips under the toolbar */
+.shop__active { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.shop__active-clear { font-size: var(--fs-label); font-weight: 600; color: var(--maroon); text-decoration: underline; text-underline-offset: 3px; margin-left: 4px; }
+
+.shop__layout { margin-top: clamp(16px, 2vw, 28px); }
+.shop__count { margin: 0 0 20px; font-size: var(--fs-label); color: var(--muted); }
+/* 4 equal columns on desktop now that the grid has the full width. */
+.shop__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(16px, 1.6vw, 28px); row-gap: clamp(32px, 3vw, 48px); }
+
+/* ---------- Filters (inside the panel) ---------- */
+.sfilters { display: flex; flex-direction: column; gap: 28px; }
+.sfilters fieldset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sfilters legend { margin-bottom: 12px; padding: 0; font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--forest); }
+.sfilters__cat { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; text-align: left; font-size: var(--fs-label); transition: background 0.2s; }
+.sfilters__cat span { color: var(--muted); font-size: var(--fs-caption); }
 .sfilters__cat:hover { background: var(--paper-soft); }
 .sfilters__cat.is-on { background: var(--forest); color: #fff; }
 .sfilters__cat.is-on span { color: #cfe0c2; }
-.sfilters__price { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-.sfilters__price .input { min-height: 42px; padding: 8px 12px; }
-.sfilters__quick { display: flex; flex-wrap: wrap; gap: 6px; }
-.sfilters__clear { align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--maroon); text-decoration: underline; text-underline-offset: 3px; }
 
-/* reuse the chip look from the old card options */
-.chip { height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 13px; font-weight: 600; transition: border-color 0.3s; }
+/* Price: [₹ Min]  to  [₹ Max], then the quick ranges below with clear space. */
+.sfilters__price { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.sfilters__to { font-size: var(--fs-label); color: var(--muted); }
+.sfilters__pbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.sfilters__pbox:focus-within { border-color: var(--forest); box-shadow: 0 0 0 4px rgb(31 61 44 / 0.1); }
+.sfilters__pbox span { color: var(--muted); font-size: var(--fs-label); }
+.sfilters__pbox input { width: 100%; height: 100%; border: 0; background: none; font: inherit; font-size: var(--fs-label); color: var(--ink); }
+.sfilters__pbox input:focus { outline: none; }
+.sfilters__quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sfilters .check { padding: 6px 0; font-size: var(--fs-label); }
+.sfilters__clear { align-self: flex-start; font-size: var(--fs-label); font-weight: 600; color: var(--maroon); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Chips (quick price ranges, applied filters) */
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--paper); font-size: var(--fs-caption); font-weight: 600; transition: border-color 0.25s, background 0.25s, color 0.25s; }
 .chip:hover { border-color: var(--ink); }
+.chip.is-on { background: var(--forest); border-color: var(--forest); color: #fff; }
+.chip--x span { font-size: var(--fs-body); line-height: 1; opacity: 0.6; }
 
-/* Mobile bottom-sheet filters */
+/* ---------- Panel: left drawer (desktop/tablet), bottom sheet (phone) ---------- */
 .shop__panel {
   position: fixed;
-  left: 0;
-  right: 0;
+  top: 0;
   bottom: 0;
+  left: 0;
   z-index: 91;
-  max-height: 85dvh;
-  overflow-y: auto;
+  width: min(380px, 92vw);
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 26px var(--gutter) 22px;
-  border-radius: 24px 24px 0 0;
   background: var(--paper);
+  box-shadow: 20px 0 60px -30px rgb(20 42 30 / 0.4);
 }
+.shop__panel-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.shop__panel-head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-h3); }
+.shop__panel-close { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); }
+.shop__panel-close svg { width: 18px; height: 18px; }
+.shop__panel-close:hover { background: var(--paper-soft); }
+.shop__panel-body { flex: 1; overflow-y: auto; padding: 24px; overscroll-behavior: contain; }
+.shop__panel-foot { padding: 16px 24px 20px; border-top: 1px solid var(--line); }
 
 @media (max-width: 1180px) {
-  .shop__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  .shop__layout { grid-template-columns: minmax(0, 1fr); }
-  .shop__side { display: none; }
-  .shop__filters-btn { display: block; }
-  .shop__sort span { display: none; }
+  .shop__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop__sort-label { display: none; }
 }
-@media (max-width: 560px) {
-  .shop__bar { flex-wrap: wrap; border-radius: 22px; }
-  .shop__search { flex-basis: 100%; }
-  .shop__filters-btn, .shop__sort { flex: 1; }
-  .shop__sort .select { width: 100%; }
-  .shop__grid { column-gap: 12px; }
+@media (max-width: 640px) {
+  /* Phone: search on its own row, Filters + Sort side by side under it. */
+  .shop__bar { flex-wrap: wrap; }
+  .shop__search { order: -1; flex: 1 1 100%; }
+  .shop__filters-btn { flex: 1; justify-content: center; }
+  .shop__sort { flex: 1; margin-left: 0; }
+  .shop__sort .xsel { width: 100%; }
+  .shop__grid { column-gap: 12px; row-gap: 28px; }
+
+  .shop__panel {
+    top: auto;
+    right: 0;
+    width: auto;
+    max-height: 88dvh;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -20px 60px -30px rgb(20 42 30 / 0.4);
+  }
+  .shop__panel-head, .shop__panel-body, .shop__panel-foot { padding-inline: var(--gutter); }
 }
