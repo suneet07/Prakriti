@@ -22,6 +22,9 @@ const staffSchema = new mongoose.Schema(
     lastLoginAt: Date,
     failedLogins: { type: Number, default: 0 }, // reset on a good login
     lockedUntil: Date,                          // set after too many wrong passwords
+    // When the password last changed. Sessions signed in BEFORE this moment
+    // are ended by requireStaff (so a reset really locks out an old login).
+    passwordChangedAt: Date,
   },
   { timestamps: true }
 );

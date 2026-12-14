@@ -52,10 +52,16 @@ export async function upsertReview(req, res, next) {
     v.need('title', title.length >= 2, 'Please add a short title.');
     if (!v.ok) return v.fail(res);
 
+    // AUDIT FIX: "Verified buyer" only for a REAL order: not one still waiting
+    // for online payment, not cancelled, not refunded. The checkout-email match
+    // counts only for a verified email (see listMyOrders for why).
+    const mine = [{ user: req.user._id }];
+    if (req.user.emailVerified) mine.push({ 'contact.email': req.user.email });
     const bought = await Order.exists({
       'items.slug': slug,
-      'payment.status': { $ne: 'failed' },
-      $or: [{ user: req.user._id }, { 'contact.email': req.user.email }],
+      status: { $in: ['placed', 'confirmed', 'packed', 'shipped', 'delivered'] },
+      'payment.status': { $nin: ['failed', 'refunded'] },
+      $or: mine,
     });
     const review = await Review.findOneAndUpdate(
       { product: slug, user: req.user._id },

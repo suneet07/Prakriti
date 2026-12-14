@@ -67,6 +67,13 @@ export async function register(req, res) {
   }
 
   const phone = rawPhone ? normalizePhone(rawPhone) : undefined;
+  // AUDIT FIX: login accepts "email OR mobile", so a mobile number must belong
+  // to one account only. Before, a second account could register someone
+  // else's number, and "log in with mobile" picked whichever came first.
+  if (phone && (await User.exists({ phone }))) {
+    const msg = 'This mobile number is already linked to an account. Try logging in instead.';
+    return res.status(409).json({ error: msg, details: { phone: msg } });
+  }
   const user = await User.create({
     name,
     email,
@@ -133,8 +140,18 @@ export async function googleAuth(req, res) {
   }
 
   const email = payload.email.toLowerCase();
-  let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email }] });
+  let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email }] }).select('+passwordHash');
   if (user) {
+    // AUDIT FIX (account pre-hijacking): email + password sign-up does not
+    // prove the person owns that email. Someone could sign up with YOUR email
+    // first, wait for you to "Continue with Google" (which links to that same
+    // account), and then keep logging in with their password. When Google is
+    // the first proof of ownership, that unproven password is removed; the
+    // real owner can always sign in with Google.
+    if (!user.emailVerified && user.passwordHash && user.googleId !== payload.sub) {
+      user.passwordHash = undefined;
+      console.log(`[auth] removed unverified password while linking Google for user ${user._id}`);
+    }
     user.googleId = payload.sub;
     user.email = email;
     user.emailVerified = true;

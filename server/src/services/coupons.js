@@ -39,3 +39,8 @@ export async function redeemCoupon(c) {
   const r = await Coupon.updateOne({ _id: c._id, $or: [{ maxUses: 0 }, { uses: { $lt: c.maxUses } }] }, { $inc: { uses: 1 } });
   return r.modifiedCount === 1;
 }
+
+/** Give one use back (the order that used it could not be saved). */
+export async function releaseCoupon(c) {
+  await Coupon.updateOne({ _id: c._id, uses: { $gt: 0 } }, { $inc: { uses: -1 } });
+}

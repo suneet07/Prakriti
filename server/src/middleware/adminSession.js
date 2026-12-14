@@ -73,6 +73,15 @@ export async function requireStaff(req, res, next) {
       req.session.destroy(() => {});
       return res.status(401).json({ error: 'Your admin access has been removed.' });
     }
+    // AUDIT FIX: a password change / reset now signs out every OTHER session
+    // of that account. Before, if a staff password leaked and the owner reset
+    // it, whoever was already signed in stayed signed in for up to 8 hours
+    // (or 7 days with "remember me"). authAt is set at sign-in.
+    const changed = staff.passwordChangedAt?.getTime();
+    if (changed && !(req.session.authAt >= changed)) {
+      req.session.destroy(() => {});
+      return res.status(401).json({ error: 'Your password was changed. Please sign in again.' });
+    }
     // The role decides the permissions (loaded fresh: edits apply at once).
     const role = await Role.findOne({ key: staff.role });
     req.staff = staff;
@@ -89,6 +98,15 @@ export async function requireStaff(req, res, next) {
  *   router.post('/x', can('orders.write'), handler)
  * Answers 403 when the staff member's role lacks the permission.
  */
+/**
+ * AUDIT FIX (privilege escalation): may this staff member hand out these
+ * permissions? Super Admin: always. Anyone else: only permissions they hold
+ * themselves. Without this, someone with "Roles: manage" or "Staff: edit"
+ * could give their own role (or a second account) every permission,
+ * including credentials and staff, and make themselves an Admin.
+ */
+export const holdsAll = (req, perms) => req.role?.key === 'super_admin' || (perms || []).every((p) => req.permissions?.has(p));
+
 export const can = (permission) => (req, res, next) => {
   if (req.permissions?.has(permission)) return next();
   return res.status(403).json({ error: 'Your role does not allow this action.', permission });

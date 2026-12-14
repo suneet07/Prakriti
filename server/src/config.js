@@ -12,9 +12,19 @@ dotenv.config({ quiet: true });
 const required = ['MONGO_URI', 'JWT_SECRET'];
 const missing = required.filter((k) => !process.env[k]);
 
+// AUDIT FIX: in production, refuse to start with the example / short secrets.
+// JWT_SECRET signs customer login cookies; if it is still
+// "change-me-to-a-long-random-string" from .env.example, anyone who has seen
+// that file can forge a login as ANY customer. Same for SESSION_SECRET.
+const isProd = process.env.NODE_ENV === 'production';
+const weak = (v) => !v || v.length < 32 || /change-me/i.test(v);
+const weakSecrets = isProd
+  ? ['JWT_SECRET', 'SESSION_SECRET'].filter((k) => (k === 'SESSION_SECRET' ? process.env[k] !== undefined && weak(process.env[k]) : weak(process.env[k])))
+  : [];
+
 export const config = {
   port: Number(process.env.PORT) || 5000,
-  isProd: process.env.NODE_ENV === 'production',
+  isProd,
 
   // Google OAuth client (Google Cloud Console > APIs & Services > Credentials).
   googleClientId: process.env.GOOGLE_CLIENT_ID,
@@ -59,6 +69,7 @@ export const config = {
   shiprocketPickupPincode: process.env.SHIPROCKET_PICKUP_PINCODE || '110001',
 
   missing, // names of required settings that are not set (shown at startup)
+  weakSecrets, // production only: secrets still at the example value / too short
 };
 
 // Where uploaded product photos are saved (served at /uploads). Default:
