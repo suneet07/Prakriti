@@ -6,7 +6,8 @@
 
 /* ---------- Page shell ---------- */
 .page { padding-block: clamp(18px, 2.6vw, 42px) clamp(31px, 3.25vw, 52px); min-height: 40vh; }   /* short pages: keep footer low without a big blank band */
-.page-head { margin-bottom: clamp(18px, 2.34vw, 36px); }
+.page-head { margin-bottom: clamp(18px, 2.34vw, 36px); text-align: center; }   /* centred: no empty band on the right (client) */
+.page-head .crumbs { justify-content: center; }
 .page-title {
   margin: 0;
   font-family: var(--font-display);
@@ -19,7 +20,7 @@
   text-wrap: balance;
 }
 .page-title em { font-style: normal; font-weight: 300; font-stretch: 100%; color: var(--forest); }
-.page-lede { margin: 16px 0 0; max-width: 60ch; font-size: var(--fs-lede); color: var(--muted); }
+.page-lede { margin: 12px auto 0; max-width: 120ch; font-size: var(--fs-lede); color: var(--muted); text-wrap: balance; }   /* runs wide: one line on desktop */
 
 /* Breadcrumb: Home / Shop / Product */
 .crumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; font-size: var(--fs-label); color: var(--muted); }
