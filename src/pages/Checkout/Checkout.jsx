@@ -30,6 +30,7 @@ import Select from '../../components/shared/Select.jsx';
 import { rupees, totalsFor } from '../../lib/pricing.js';
 import { rememberOrder } from '../Order/recentOrders.js';
 import './Checkout.css';
+import { focus } from '../../lib/focus.js'; // keep photo subjects in view when cropped
 
 const SAVED = 'prk_checkout_details';
 const EMPTY = { name: '', email: '', phone: '', line1: '', line2: '', city: '', state: '', pincode: '', note: '' };
@@ -313,7 +314,7 @@ export default function Checkout() {
             <ul className="osum">
               {lines.map((l) => (
                 <li key={l.key}>
-                  <span className="osum__img"><img src={l.product.img} alt="" /><i>{l.qty}</i></span>
+                  <span className="osum__img"><img src={l.product.img} alt="" style={focus(l.product.img)} /><i>{l.qty}</i></span>
                   <span className="osum__name">
                     {l.product.name}
                     {l.personalization?.names && <small>Names: {l.personalization.names}</small>}

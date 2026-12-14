@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { rupees } from '../../lib/pricing.js';
 import './Order.css';
+import { focus } from '../../lib/focus.js'; // keep photo subjects in view when cropped
 
 const STEPS = [
   { key: 'placed', label: 'Placed' },
@@ -78,7 +79,7 @@ export default function OrderView({ order, onPay, paying }) {
           <ul className="osum">
             {order.items.map((it, i) => (
               <li key={i}>
-                <span className="osum__img"><img src={it.img} alt="" /><i>{it.qty}</i></span>
+                <span className="osum__img"><img src={it.img} alt="" style={focus(it.img)} /><i>{it.qty}</i></span>
                 <span className="osum__name">
                   <Link to={`/product/${it.slug}`}>{it.name}</Link>
                   {it.personalization?.names && <small>Names: {it.personalization.names}</small>}

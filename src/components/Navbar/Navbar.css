@@ -8,7 +8,7 @@
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid transparent;
-  transition: transform 0.5s var(--ease-out), border-color 0.3s;
+  transition: transform 0.5s var(--ease-out), border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
 }
 
 /* Slide up out of view when scrolling down. */
@@ -16,9 +16,12 @@
   transform: translateY(-100%);
 }
 
-/* Hairline appears once the page has scrolled. */
+/* Once scrolled: solid white, hairline and a soft shadow so the bar reads
+   clearly over photos and coloured sections. */
 .nav--scrolled {
+  background: var(--paper, #fff);
   border-bottom-color: var(--line);
+  box-shadow: 0 6px 20px -12px rgb(20 36 26 / 0.25);
 }
 
 .nav__inner {

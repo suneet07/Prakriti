@@ -67,11 +67,13 @@ export default function ShopIntro() {
           className="cats"
           onMouseLeave={() => setActive(-1)}
         >
-          <ul className="cats__list">
+          {/* --rows: on wide screens the list splits into two columns (see CSS),
+              filled top-to-bottom, so it needs to know how many rows one column holds. */}
+          <ul className="cats__list" style={{ '--rows': Math.ceil(CATEGORY_TILES.length / 2) }}>
             {CATEGORY_TILES.map((c, i) => (
               <motion.li
                 key={c.slug}
-                className={`cat-row${active === i ? ' is-active' : ''}${active !== -1 && active !== i ? ' is-dim' : ''}`}
+                className={`cat-row${i === Math.ceil(CATEGORY_TILES.length / 2) - 1 ? ' is-colend' : ''}${active === i ? ' is-active' : ''}${active !== -1 && active !== i ? ' is-dim' : ''}`}
                 onMouseEnter={() => setActive(i)}
                 initial={reduce ? false : { opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -90,7 +92,7 @@ export default function ShopIntro() {
                 {/* Each row opens the shop filtered to that category. */}
                 <Link className="cat-row__link" to={`/shop?category=${c.slug}`} data-cat={c.slug}>
                   <span className="cat-row__n">{String(i + 1).padStart(2, '0')}</span>
-                  {/* Inline thumbnail: only shown on touch screens / narrow widths */}
+                  {/* Inline thumbnail: shown everywhere now, it fills the gap between name and note */}
                   <img className="cat-row__thumb" src={c.img} alt="" loading="lazy" style={{ objectPosition: c.pos }} />
                   <span className="cat-row__name">{c.name}</span>
                   <span className="cat-row__note">{c.note}</span>

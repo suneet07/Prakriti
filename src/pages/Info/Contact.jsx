@@ -65,6 +65,9 @@ export default function Contact() {
         </header>
 
         <div className="contact">
+          {/* Left column: contact list + a photo that stretches to the form's
+              height, so there is no empty block under the list on wide screens. */}
+          <div className="contact__side">
           <ul className="contact__ways">
             <li><span>Email</span><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
             <li><span>Phone</span><a href={CONTACT.phoneHref}>{CONTACT.phone}</a></li>
@@ -72,6 +75,10 @@ export default function Contact() {
             <li><span>Studio</span><a href={CONTACT.mapHref} target="_blank" rel="noreferrer">{CONTACT.address}</a></li>
             <li><span>Hours</span><p>{CONTACT.hours}</p></li>
           </ul>
+          <figure className="contact__photo">
+            <img src="/images/artisan-clay-pots.jpg" alt="An artisan shaping clay pots" loading="lazy" style={{ objectPosition: '50% 8%' }} />
+          </figure>
+          </div>
 
           <form className="panel contact__form" onSubmit={submit} noValidate>
             <h2 className="h-sub">Send a message</h2>

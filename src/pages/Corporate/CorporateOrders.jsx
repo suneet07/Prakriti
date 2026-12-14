@@ -13,6 +13,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
+import { focus } from '../../lib/focus.js'; // keep photo subjects in view when cropped
 import Footer from '../../components/Footer/Footer.jsx';
 import { MaskWords } from '../../components/shared/motionKit.jsx';
 import { CORPORATE } from '../../data/homeContent.js';
@@ -118,6 +119,19 @@ export default function CorporateOrders() {
             </ol>
             <p>{CORPORATE.help}</p>
             <p className="corpage__direct">Prefer to talk? Call <a href={CONTACT.phoneHref}>{CONTACT.phone}</a> or <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer">WhatsApp us</a>.</p>
+
+            {/* Fills the space beside the (taller) quote form, which the client
+                flagged as empty: three quick highlights + a craft photo that
+                stretches to the bottom of the form. */}
+            <ul className="corpage__perks">
+              {CORPORATE.highlights.map((h) => (
+                <li key={h.title}><b>{h.title}</b><span>{h.note}</span></li>
+              ))}
+            </ul>
+            <figure className="corpage__photo">
+              <img src="/images/hands-weaving-basket.jpg" alt="Hands weaving a basket" loading="lazy" style={focus('/images/hands-weaving-basket.jpg')} />
+              <figcaption>Every hamper is packed by women-led enterprises we work with.</figcaption>
+            </figure>
           </aside>
 
           <form id="corporate-quote" className="panel corpage__form" onSubmit={submit} noValidate>

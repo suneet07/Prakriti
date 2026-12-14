@@ -113,8 +113,32 @@
 .cat-row.is-dim .cat-row__name,
 .cat-row.is-dim .cat-row__note { opacity: 0.35; }
 
-/* Inline thumbnail: hidden on desktop, shown on narrow / touch screens. */
-.cat-row__thumb { display: none; }
+/* Inline thumbnail. Was hidden on desktop, but the client flagged the empty
+   space between the name and the note on wide screens, so it shows everywhere. */
+.cat-row__thumb {
+  display: block;
+  width: clamp(48px, 3.6vw, 72px);
+  height: clamp(48px, 3.6vw, 72px);
+  border-radius: 14px;
+  object-fit: cover;
+}
+@media (min-width: 901px) and (hover: hover) {
+  .cat-row__link { grid-template-columns: 40px auto minmax(0, 1fr) minmax(0, 0.7fr); }
+}
+
+/* Wide screens (1400px+): two columns of categories instead of one long
+   list with a big empty middle. Filled top-to-bottom (column flow). */
+@media (min-width: 1400px) {
+  .cats__list {
+    display: grid;
+    grid-template-rows: repeat(var(--rows, 5), auto);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: clamp(32px, 3vw, 64px);
+  }
+  .cat-row.is-colend { border-bottom: 1px solid var(--line); }   /* close the first column */
+  .cat-row__name { font-size: clamp(28px, 2.3vw, 48px); }
+}
 
 /* ---------------- Responsive ---------------- */
 @media (max-width: 900px), (hover: none) {

@@ -9,7 +9,9 @@
 
 .login__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  /* Photo story a little wider than the form, and the form itself widens on
+     big screens (see .login__inner) so there is no empty band beside it. */
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: clamp(16px, 2.6vw, 47px);
   /* fill the screen under the navbar */
   min-height: calc(100dvh - var(--nav-h) - clamp(36px, 4.6vw, 72px));
@@ -148,7 +150,7 @@
 }
 .login__inner {
   width: 100%;
-  max-width: 460px;
+  max-width: clamp(460px, 32vw, 680px);   /* was 460px: left empty bands at 1920+ */
 }
 
 .login__title {

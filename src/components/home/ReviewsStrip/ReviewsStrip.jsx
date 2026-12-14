@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { api } from '../../../lib/api.js';
 import './ReviewsStrip.css';
+import { focus } from '../../../lib/focus.js'; // keep photo subjects in view when cropped
 
 export default function ReviewsStrip() {
   const reduce = useReducedMotion();
@@ -36,7 +37,7 @@ export default function ReviewsStrip() {
               <p className="rstrip__stars" aria-label={`${r.rating} out of 5`}>{'★'.repeat(r.rating)}</p>
               <blockquote><b>{r.title}</b>{r.body && <> {r.body}</>}</blockquote>
               <figcaption>
-                {r.productImg && <img src={r.productImg} alt="" />}
+                {r.productImg && <img src={r.productImg} alt="" style={focus(r.productImg)} />}
                 <span>{r.name}{r.verified && <small> · Verified buyer</small>}<br /><Link to={`/product/${r.product}`}>{r.productName}</Link></span>
               </figcaption>
             </motion.figure>

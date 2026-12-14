@@ -91,14 +91,16 @@ export const ABOUT = {
   // "The hands behind" sideways gallery. Captions name the craft only.
   // `shape` matches each photo's natural orientation so subjects aren't cut off:
   //   0 = tall portrait, 1 = wide landscape, 2 = tall portrait arch.
+  // pos y values for spinning / clay / ikat were lowered (2026-12-14) so heads
+  // are not cut off when the About mosaic crops them into thin wide strips.
   hands: [
-    { src: IMG('artisan-spinning'), shape: 0, pos: '50% 35%', craft: 'Spinning', alt: 'A woman spinning yarn on a wooden wheel' },
+    { src: IMG('artisan-spinning'), shape: 0, pos: '50% 14%', craft: 'Spinning', alt: 'A woman spinning yarn on a wooden wheel' },
     { src: IMG('weaver-loom'), shape: 1, pos: '50% 30%', craft: 'Handloom', alt: 'A weaver at a wooden handloom' },
-    { src: IMG('artisan-clay-pots'), shape: 2, pos: '50% 35%', craft: 'Clay', alt: 'A woman shaping clay pots' },
+    { src: IMG('artisan-clay-pots'), shape: 2, pos: '50% 12%', craft: 'Clay', alt: 'A woman shaping clay pots' },
     { src: IMG('artisan-chillies'), shape: 1, pos: '50% 35%', craft: 'Spices & foods', alt: 'A smiling woman sitting among piles of red chillies' },
     { src: IMG('hands-weaving-basket'), shape: 0, pos: '50% 50%', craft: 'Cane & basketry', alt: 'Hands weaving a basket' },
     { src: IMG('artisan-pottery-floor'), shape: 1, pos: '65% 45%', craft: 'Terracotta', alt: 'A woman working on pottery' },
-    { src: IMG('ikat-weaving'), shape: 1, pos: '60% 45%', craft: 'Ikat', alt: 'A weaver working on ikat cloth' },
+    { src: IMG('ikat-weaving'), shape: 1, pos: '70% 8%', craft: 'Ikat', alt: 'A weaver working on ikat cloth' },
   ],
 };
 

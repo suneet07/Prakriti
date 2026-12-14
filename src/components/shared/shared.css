@@ -108,3 +108,51 @@
   background: var(--paper-soft);
   border: 1px solid var(--line);
 }
+
+/* ---------------- HelpCard (components/shared/HelpCard.jsx) ----------------
+   Side card that fills empty side space on wide pages with useful facts
+   and help links. Soft paper background, forest accents. */
+.helpcard {
+  position: sticky;
+  top: calc(var(--nav-h, 72px) + 16px);
+  display: grid;
+  gap: 10px;
+  padding: clamp(16px, 1.4vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper-soft, #f4f6ef);
+  font-size: var(--fs-body);
+}
+.helpcard--compact { padding: 16px; }
+.helpcard__title {
+  margin: 4px 0 0;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--forest);
+}
+.helpcard__facts,
+.helpcard__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.helpcard__facts li { position: relative; padding-left: 22px; line-height: 1.45; }
+.helpcard__facts li::before {           /* green tick */
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--forest);
+  font-weight: 700;
+}
+.helpcard__links a {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-weight: 600;
+  transition: border-color 0.3s, color 0.3s;
+}
+.helpcard__links a:hover { border-color: var(--forest); color: var(--forest); }
+.helpcard__hours { margin: 0; font-size: var(--fs-caption); color: var(--muted); }

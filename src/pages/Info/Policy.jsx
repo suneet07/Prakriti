@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Footer from '../../components/Footer/Footer.jsx';
+import HelpCard from '../../components/shared/HelpCard.jsx'; // fills the empty right side on wide screens
 import { POLICIES } from '../../data/pages.js';
 import { api } from '../../lib/api.js';
 import { useSeo } from '../../hooks/useSeo.js';
@@ -62,6 +63,8 @@ export default function Policy({ page }) {
               Last updated {cms?.updatedAt ? new Date(cms.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : fallback.updated}. Questions? <Link to="/contact">Contact us</Link>.
             </p>
           </article>
+          {/* Right column: facts + help links, so wide screens have no empty right side */}
+          <HelpCard />
         </div>
       </main>
       <Footer />

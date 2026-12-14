@@ -9,7 +9,7 @@
 
 .spot__stage {
   position: sticky;
-  top: 14vh;                  /* stage sits mid-screen while pinned */
+  top: max(14vh, calc(var(--nav-h) + 12px));   /* stage sits mid-screen while pinned, below the sticky navbar */
   height: 66vh;
   height: 66svh;
   overflow: hidden;
@@ -78,7 +78,7 @@
   inset: auto 0 0 0;
   z-index: 4;
 }
-.spot__copy {
+.container.spot__copy {   /* double class: beats .container padding so the copy sits inside the photo frame */
   padding-bottom: clamp(17px, 2.21vw, 34px);
   padding-inline: calc(var(--gutter) + 3%);
   color: #fff;
