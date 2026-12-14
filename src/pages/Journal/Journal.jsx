@@ -6,9 +6,10 @@
 //                 the structured blocks from data/journal.js)
 //
 // Client review 2026-12-14:
-//   - list page: "so much white space at top right". The header is now a
-//     two-column row (title left, intro + post count right) so the top is
-//     balanced.
+//   - list page: "so much white space at top right", then "less white space".
+//     Remade as one dense block: compact header row, lead story with its
+//     title on the photo beside a stacked list of the other stories and a
+//     help box, then "Gifts from the journal" product picks.
 //   - post page: "improve the page properly". Rebuilt as a centred editorial
 //     layout: category pill, title, meta and intro on top; wide photo; a
 //     narrow reading column with drop cap, styled sub-headings, lists and
@@ -56,6 +57,7 @@ const normApiPost = (p) => ({
 export function JournalList() {
   const reduce = useReducedMotion();
   const [posts, setPosts] = useState(SORTED);
+  const { bySlug } = useCatalog();
   useSeo({ title: 'Gifting Journal', description: 'Ideas, rituals and little guides for giving with heart.', path: '/journal' });
 
   useEffect(() => {
@@ -68,40 +70,91 @@ export function JournalList() {
     return () => { live = false; };
   }, []);
 
+  const [lead, ...rest] = posts;
+  // "Gifts from the journal": products the stories link to (static posts list
+  // their product slugs), first 4 found in the live catalogue, no repeats.
+  const gifts = useMemo(() => {
+    const seen = new Set();
+    return POSTS.flatMap((p) => p.products || [])
+      .filter((sl) => !seen.has(sl) && seen.add(sl))
+      .map((sl) => bySlug.get(sl))
+      .filter(Boolean)
+      .slice(0, 4);
+  }, [bySlug]);
+
+  // Small fade-up for cards (skipped for reduced motion).
+  const fade = (i) => (reduce ? {} : {
+    initial: { opacity: 0, y: 18 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.6, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] },
+  });
+
   return (
     <>
-      <main className="page container">
-        {/* Two columns: title left, intro right (no empty top-right corner). */}
-        <header className="page-head jlist__head">
+      {/* Remade 2026-12-14 (client: "less white space"). One dense block:
+          compact header row, then the lead story (title on the photo) beside a
+          stacked list of the other stories + a help box, then gift picks. */}
+      <main className="container jl">
+        <header className="jl__head">
           <div>
             <ol className="crumbs"><li><Link to="/">Home</Link></li><li>Journal</li></ol>
-            <h1 className="page-title">The Gifting <em>Journal</em></h1>
+            <h1 className="jl__title">The Gifting <em>Journal</em></h1>
           </div>
-          <div className="jlist__intro">
-            <p className="page-lede">Ideas, rituals and little guides for giving with heart.</p>
-            <p className="jlist__count">{posts.length} {posts.length === 1 ? 'story' : 'stories'}</p>
-          </div>
+          <p className="jl__lede">
+            Ideas, rituals and little guides for giving with heart.
+            <span>{posts.length} {posts.length === 1 ? 'story' : 'stories'}</span>
+          </p>
         </header>
-        <div className="jlist">
-          {posts.map((p, i) => (
-            <motion.article
-              key={p.slug}
-              className={`jcard${i === 0 ? ' jcard--lead' : ''}`}
-              initial={reduce ? false : { opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-8%' }}
-              transition={{ duration: 0.8, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <Link to={`/journal/${p.slug}`} className="jcard__img"><img src={p.img} alt={p.imageAlt || ''} loading="lazy" /></Link>
-              <div className="jcard__body">
-                <p className="jcard__meta">{p.category} · {fmt(p.date)}{p.readMinutes ? ` · ${p.readMinutes} min read` : ''}</p>
-                <h2><Link to={`/journal/${p.slug}`}>{p.title}</Link></h2>
-                <p>{p.excerpt}</p>
-                <Link className="jcard__more" to={`/journal/${p.slug}`}>Read the story →</Link>
-              </div>
+
+        {lead && (
+          <div className="jl__grid">
+            {/* Lead story: title sits on the photo, so no empty column beside it */}
+            <motion.article className="jl-lead" {...fade(0)}>
+              <Link to={`/journal/${lead.slug}`} className="jl-lead__link">
+                <img src={lead.img} alt={lead.imageAlt || ''} />
+                <div className="jl-lead__text">
+                  <p className="jl-meta">{lead.category} · {fmt(lead.date)}{lead.readMinutes ? ` · ${lead.readMinutes} min read` : ''}</p>
+                  <h2>{lead.title}</h2>
+                  <p className="jl-lead__excerpt">{lead.excerpt}</p>
+                  <span className="jl-lead__more">Read the story →</span>
+                </div>
+              </Link>
             </motion.article>
-          ))}
-        </div>
+
+            {/* Other stories as compact rows, then a help box to close the column */}
+            <div className="jl__side">
+              {rest.map((p, i) => (
+                <motion.article key={p.slug} className="jl-row" {...fade(i + 1)}>
+                  <Link to={`/journal/${p.slug}`} className="jl-row__img"><img src={p.img} alt={p.imageAlt || ''} loading="lazy" /></Link>
+                  <div>
+                    <p className="jl-meta">{p.category} · {fmt(p.date)}</p>
+                    <h2><Link to={`/journal/${p.slug}`}>{p.title}</Link></h2>
+                    <p className="jl-row__excerpt">{p.excerpt}</p>
+                  </div>
+                </motion.article>
+              ))}
+              <div className="jl-help">
+                <p><b>Not sure what to gift?</b> Tell us the occasion and budget, and we’ll put a hamper together.</p>
+                <div>
+                  <Link className="sbtn sbtn--solid" to="/shop">Shop gifts</Link>
+                  <Link className="sbtn sbtn--line" to="/corporate-orders">Custom hamper</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {gifts.length > 0 && (
+          <section className="jl__gifts">
+            <div className="jl__gifts-head">
+              <h2 className="h-sub">Gifts from the journal</h2>
+              <Link to="/shop" className="jl-lead__more">See all gifts →</Link>
+            </div>
+            <div className="shop__grid jl__gifts-grid">
+              {gifts.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
+            </div>
+          </section>
+        )}
       </main>
       <Footer />
     </>
@@ -242,13 +295,15 @@ export function JournalPost() {
         {others.length > 0 && (
           <section className="jpost__more">
             <h2 className="h-sub">Keep reading</h2>
-            <div className="jlist jlist--two">
+            {/* Compact rows (same as the list page), two side by side */}
+            <div className="jpost__more-grid">
               {others.map((p) => (
-                <article key={p.slug} className="jcard">
-                  <Link to={`/journal/${p.slug}`} className="jcard__img"><img src={p.img} alt={p.imageAlt || ''} loading="lazy" /></Link>
-                  <div className="jcard__body">
-                    <p className="jcard__meta">{p.category} · {fmt(p.date)}</p>
+                <article key={p.slug} className="jl-row">
+                  <Link to={`/journal/${p.slug}`} className="jl-row__img"><img src={p.img} alt={p.imageAlt || ''} loading="lazy" /></Link>
+                  <div>
+                    <p className="jl-meta">{p.category} · {fmt(p.date)}</p>
                     <h2><Link to={`/journal/${p.slug}`}>{p.title}</Link></h2>
+                    <p className="jl-row__excerpt">{p.excerpt}</p>
                   </div>
                 </article>
               ))}
