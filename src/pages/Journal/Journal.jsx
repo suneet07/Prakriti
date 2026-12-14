@@ -38,6 +38,9 @@ function Rich({ text }) {
   );
 }
 
+/* "personalised-gifting" -> "Personalised Gifting" (already-pretty names pass through) */
+const prettyCat = (c) => (c ? String(c).replace(/[-_]+/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()) : '');
+
 /* Normalise an API blog card to the same shape as static POSTS. */
 const normApiPost = (p) => ({
   slug: p.slug,
@@ -45,7 +48,8 @@ const normApiPost = (p) => ({
   excerpt: p.excerpt || '',
   img: p.image || '',
   imageAlt: p.imageAlt || '',
-  category: p.categories?.[0] || 'Journal',
+  // The API sends category slugs ("personalised-gifting"): show them as words ("Personalised Gifting").
+  category: prettyCat(p.categories?.[0]) || 'Journal',
   date: p.publishedAt || '',
   author: p.author || '',
   tags: p.tags || [],

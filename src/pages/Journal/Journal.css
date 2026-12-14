@@ -52,6 +52,18 @@
 .jl__gifts-head .h-sub { margin: 0; }
 .jl__gifts-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
+/* Tablets and small laptops (up to 1024px): stack the lead story above the
+   other stories, all full width (side by side the rows got too narrow). */
+@media (max-width: 1024px) {
+  .jl__grid { grid-template-columns: minmax(0, 1fr); }
+  /* Full width at every phone/tablet size. (aspect-ratio + max-height made the
+     browser shrink the card's WIDTH to keep the ratio, leaving a gap on the right.)
+     A fixed, fluid height keeps it full width instead. */
+  .jl-lead { width: 100%; min-height: 0; aspect-ratio: auto; height: clamp(380px, 105vw, 540px); }
+}
+/* Story meta (category · date) always on one line */
+.jl-row .jl-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---------- Post page ---------- */
 .jpost__progress {
   position: fixed;
@@ -136,8 +148,7 @@
   .jpost__share { position: static; flex-direction: row; justify-content: flex-start; }
 }
 @media (max-width: 860px) {
-  .jl__grid, .jpost__more-grid { grid-template-columns: minmax(0, 1fr); }
-  .jl-lead { min-height: 0; aspect-ratio: 4 / 5; max-height: 520px; }
+  .jpost__more-grid { grid-template-columns: minmax(0, 1fr); }
   .jl__gifts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
   .jpost__hero { aspect-ratio: 4 / 3; }
   .jpost__gifts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
