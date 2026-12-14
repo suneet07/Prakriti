@@ -175,7 +175,7 @@ export const FOOTER = {
     {
       title: 'Prakritik',
       links: [
-        { label: 'About Prakritik', href: '/#about' },
+        { label: 'About Prakritik', href: '/about' },
         { label: 'Corporate Orders', href: '/corporate-orders' },
         { label: 'Gifting Journal', href: '/journal' },
         { label: 'Sign in', href: '/login' },

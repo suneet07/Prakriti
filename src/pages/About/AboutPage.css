@@ -1,0 +1,30 @@
+/* =============================================================================
+   /about page shell (the sections reuse their home-page styles).
+   ============================================================================= */
+/* Header: no big bottom gap, the About section brings its own spacing. */
+.aboutpage__head { padding-top: clamp(28px, 4vw, 64px); }
+/* The page already has its H1, so the section's "03 About Prakritik"
+   eyebrow and top padding are not needed here. */
+.aboutpage .about__main .sec-label { display: none; }
+.aboutpage .about__main { padding-top: clamp(28px, 3vw, 48px); }
+.aboutpage__head .page-lede { margin-bottom: 0; }
+
+/* Closing call to action */
+.aboutpage__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-block: clamp(40px, 5vw, 80px);
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: var(--radius);
+  background: var(--paper-soft);
+  border: 1px solid var(--line);
+}
+.aboutpage__cta .h-sub { margin: 0; }
+.aboutpage__cta-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 560px) {
+  .aboutpage__cta-btns { width: 100%; }
+  .aboutpage__cta-btns .sbtn { flex: 1; }
+}
