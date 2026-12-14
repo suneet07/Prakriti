@@ -73,10 +73,9 @@
 }
 
 .cat-row__n {
-  font-family: var(--font-display);
-  font-variation-settings: var(--opsz-small);
+  font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: var(--moss);
 }
 
@@ -85,13 +84,13 @@
   font-weight: 650;
   font-stretch: 88%;
   font-variation-settings: 'opsz' 96;
-  font-size: clamp(30px, 4.2vw, 76px);
+  font-size: var(--fs-h2);
   line-height: 1;
   letter-spacing: -0.02em;
   transition: transform 0.6s var(--ease-out), color 0.4s, opacity 0.4s;
 }
 .cat-row__note {
-  font-size: 15px;
+  font-size: var(--fs-body);
   color: var(--muted);
   transition: opacity 0.4s;
 }
@@ -130,7 +129,7 @@
   }
   .cat-row__note { display: none; }
   .cat-row__go { width: 44px; height: 44px; }
-  .cat-row__name { font-size: clamp(24px, 6.4vw, 44px); }
+  .cat-row__name { font-size: var(--fs-h2); }
 }
 
 @media (max-width: 640px) {

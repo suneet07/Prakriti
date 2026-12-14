@@ -19,7 +19,7 @@
 }
 .badge__ring text {
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;

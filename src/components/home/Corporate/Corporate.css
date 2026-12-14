@@ -23,7 +23,7 @@
   font-weight: 700;
   font-stretch: 86%;
   font-variation-settings: 'opsz' 96;
-  font-size: clamp(40px, 4.8vw, 92px);
+  font-size: var(--fs-h1);
   line-height: 0.98;
   letter-spacing: -0.02em;
   color: #fff;
@@ -32,7 +32,7 @@
 .corp__help {
   margin: 0 0 18px;
   max-width: 520px;
-  font-size: clamp(16px, 1.2vw, 19px);
+  font-size: var(--fs-lede);
   line-height: 1.55;
   color: rgb(238 243 232 / 0.82);
 }
@@ -63,7 +63,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  font-size: 14.5px;
+  font-size: var(--fs-label);
   font-weight: 600;
 }
 .corp__dot {
@@ -74,7 +74,7 @@
   border-radius: 50%;
   background: var(--turmeric);
   color: var(--forest-deep);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 700;
 }
 
@@ -118,7 +118,7 @@
   background: rgb(20 42 30 / 0.7);
   backdrop-filter: blur(6px);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--fs-body);
   overflow: hidden;
 }
 .corp__count b { display: inline-block; font-weight: 700; }
@@ -138,15 +138,15 @@
   transition: color 0.4s;
 }
 .corp__item-n {
-  font-family: var(--font-display);
-  font-size: 13px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-caption);
   font-weight: 600;
 }
 .corp__item-name {
   font-family: var(--font-display);
   font-variation-settings: 'opsz' 48;
   font-weight: 600;
-  font-size: clamp(19px, 1.7vw, 28px);
+  font-size: var(--fs-h3);
   line-height: 1.15;
   transition: transform 0.5s var(--ease-out);
 }
@@ -187,14 +187,14 @@
   gap: 6px;
 }
 .corp__highlights strong {
-  font-family: var(--font-display);
-  font-size: 15px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
   font-weight: 650;
   color: var(--turmeric);
   letter-spacing: -0.01em;
 }
 .corp__highlights span {
-  font-size: 13.5px;
+  font-size: var(--fs-label);
   line-height: 1.45;
   color: rgb(238 243 232 / 0.78);
 }
@@ -202,7 +202,7 @@
   margin: 0;
   padding-top: 14px;
   border-top: 1px solid rgb(238 243 232 / 0.14);
-  font-size: 14px;
+  font-size: var(--fs-label);
   color: rgb(238 243 232 / 0.72);
 }
 .corp__direct a {

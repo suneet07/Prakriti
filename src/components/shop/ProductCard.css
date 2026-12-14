@@ -45,7 +45,7 @@
   top: 12px;
   padding: 6px 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--ink);
   background: rgb(255 255 255 / 0.88);
@@ -58,7 +58,7 @@
   top: 12px;
   padding: 6px 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   color: #fff;
   background: var(--maroon);
@@ -69,20 +69,21 @@
 .pcard__body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;                   /* name / price / rating sit on the same baselines in every card */
   flex: 1;
-  padding-top: 18px;
+  padding-top: 14px;
 }
 /* MRP, discount, rating, badge */
-.pcard__mrp { font-size: 14px; font-weight: 500; color: var(--muted); }
-.pcard__off { font-size: 13px; font-weight: 700; color: var(--maroon); }
+.pcard__mrp { font-size: var(--fs-label); font-weight: 500; color: var(--muted); }
+.pcard__off { font-size: var(--fs-caption); font-weight: 700; color: var(--maroon); }
 .pcard__meta {
-  margin: 6px 0 0;
+  margin: 0;
+  min-height: 24px;           /* reserved even when a product has no rating yet */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
 }
 .pcard__rating { font-weight: 600; }
 .pcard__rating > span:first-child { color: var(--turmeric); }
@@ -92,7 +93,7 @@
   border-radius: 999px;
   background: var(--sage);
   color: var(--forest);
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 600;
 }
 .pcard__badge {
@@ -101,7 +102,7 @@
   top: 12px;
   padding: 6px 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 700;
   letter-spacing: 0.02em;
   color: #fff;
@@ -112,28 +113,35 @@
 
 .pcard__name {
   margin: 0;
-  font-family: var(--font-display);
-  font-variation-settings: 'opsz' 32;
-  font-weight: 650;
-  font-size: clamp(19px, 1.35vw, 23px);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  line-height: 1.35;
+  /* Always exactly 2 lines tall (longer names end in "..."), so the price,
+     rating and buttons line up across every card in a row (client feedback:
+     "follow the alignment: heading, pricing and rating"). */
+  min-height: calc(2 * 1.35em);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .pcard__price {
-  margin: 6px 0 0;
+  margin: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;          /* one line, so every card's price row is the same height */
   align-items: baseline;
   gap: 8px;
-  font-family: var(--font-display);
-  font-variation-settings: var(--opsz-small);
-  font-weight: 600;
-  font-size: 17px;
+  min-height: 1.4em;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--fs-body);
   color: var(--forest);
+  white-space: nowrap;
 }
 .pcard__blurb {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--fs-label);
   line-height: 1.5;
   color: var(--muted);
 }
@@ -141,6 +149,7 @@
 /* ---------------- Buttons ---------------- */
 .pcard__actions {
   margin-top: auto;
+  padding-top: 6px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -152,7 +161,7 @@
   height: 46px;
   overflow: hidden;
   border-radius: 999px;
-  font-size: 14.5px;
+  font-size: var(--fs-label);
   font-weight: 600;
   white-space: nowrap;
   transition: background 0.35s var(--ease-out), color 0.35s, border-color 0.35s, transform 0.2s;
@@ -173,13 +182,16 @@
 
 @media (max-width: 560px) {
   .pcard__blurb {                               /* keep small cards tidy: 3 lines max */
-    font-size: 13px;
+    font-size: var(--fs-caption);
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
   .pcard__actions { grid-template-columns: 1fr; }
+  .pcard__name { font-size: var(--fs-label); }
+  .pcard__price { font-size: var(--fs-label); gap: 6px; }
+  .pcard__off { display: none; }             /* keep the price row on one line on small cards */
   .pcard__cat { display: none; }
-  .pbtn { height: 42px; font-size: 13.5px; }
+  .pbtn { height: 42px; font-size: var(--fs-label); }
 }

@@ -8,15 +8,14 @@
 // Animations:
 //   - heading words rise out of masks
 //   - cards: photo frame wipes open, staggered across each row
-//   - columns move at slightly different speeds on scroll (2nd & 4th column
-//     lag behind), so the grid feels layered instead of flat
+//   - (removed 2026-12-14, client feedback "alignment is off": the 2nd & 4th
+//     columns used to lag behind on scroll, which made rows look uneven.
+//     Every card in a row now sits on the same line.)
 //   - hover: 3D tilt toward the cursor + photo zooms in, a light glare
 //     follows the cursor across the photo
 //   - Add to Cart: button morphs to "Added", navbar cart badge counts up
 // -----------------------------------------------------------------------------
-import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { useScroll, useTransform } from 'motion/react';
 import { SectionLabel, MaskWords, Reveal, Magnetic } from '../../shared/motionKit.jsx';
 import ProductCard from '../../shop/ProductCard.jsx';
 import { useCatalog } from '../../../context/CatalogContext.jsx'; // featured = admin "Featured" switch
@@ -27,14 +26,9 @@ import './FeaturedProducts.css';
    ============================================================================= */
 export default function FeaturedProducts() {
   const { featured: PRODUCTS } = useCatalog();
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  // Even columns (2nd, 4th) drift a bit slower than odd ones: layered grid.
-  const lagEven = useTransform(scrollYProgress, [0, 1], [70, -70]);
-  const lagOdd = useTransform(scrollYProgress, [0, 1], [0, 0]);
 
   return (
-    <section id="featured" ref={ref} className="section featured" aria-labelledby="featured-title">
+    <section id="featured" className="section featured" aria-labelledby="featured-title">
       <div className="container">
         <div className="featured__head">
           <div>
@@ -48,7 +42,8 @@ export default function FeaturedProducts() {
 
         <div className="featured__grid">
           {PRODUCTS.map((p, i) => (
-            <ProductCard key={p.slug} product={p} index={i} lag={i % 2 ? lagEven : lagOdd} />
+            // No scroll "lag" any more: all cards in a row stay aligned.
+            <ProductCard key={p.slug} product={p} index={i} />
           ))}
         </div>
 
