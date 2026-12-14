@@ -5,20 +5,20 @@
   position: relative;
   background: var(--forest);
   color: #eef3e8;
-  padding-block: clamp(56px, 5.5vw, 96px);
+  padding-block: clamp(36px, 3.58vw, 62px);
   will-change: clip-path;
 }
 
 .corp__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: clamp(40px, 6vw, 110px);
+  gap: clamp(26px, 3.9vw, 72px);
   align-items: stretch;
 }
 
 /* ---------------- Left ---------------- */
 .corp__title {
-  margin: 0 0 clamp(24px, 2.4vw, 36px);
+  margin: 0 0 clamp(16px, 1.56vw, 23px);
   font-family: var(--font-display);
   font-weight: 700;
   font-stretch: 86%;
@@ -44,7 +44,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin: clamp(44px, 4vw, 64px) 0 0;
+  margin: clamp(29px, 2.6vw, 42px) 0 0;
   padding: 0;
   list-style: none;
   max-width: 560px;
@@ -83,12 +83,12 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(28px, 3vw, 44px);
+  gap: clamp(18px, 1.95vw, 29px);
 }
 .corp__show {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(20px, 2.4vw, 40px);
+  gap: clamp(13px, 1.56vw, 26px);
   align-items: center;
 }
 .corp__photo {
@@ -168,7 +168,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: clamp(20px, 2vw, 28px);
+  padding: clamp(13px, 1.3vw, 18px);
   border-radius: var(--radius);
   background: rgb(255 255 255 / 0.05);
   border: 1px solid rgb(238 243 232 / 0.14);
@@ -176,7 +176,7 @@
 .corp__highlights {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 1.8vw, 24px);
+  gap: clamp(9px, 1.17vw, 16px);
   margin: 0;
   padding: 0;
   list-style: none;

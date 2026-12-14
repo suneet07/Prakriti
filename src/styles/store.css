@@ -5,8 +5,8 @@
    ============================================================================= */
 
 /* ---------- Page shell ---------- */
-.page { padding-block: clamp(28px, 4vw, 64px) clamp(48px, 5vw, 80px); min-height: 60vh; }
-.page-head { margin-bottom: clamp(28px, 3.6vw, 56px); }
+.page { padding-block: clamp(18px, 2.6vw, 42px) clamp(31px, 3.25vw, 52px); min-height: 40vh; }   /* short pages: keep footer low without a big blank band */
+.page-head { margin-bottom: clamp(18px, 2.34vw, 36px); }
 .page-title {
   margin: 0;
   font-family: var(--font-display);
@@ -27,7 +27,7 @@
 .crumbs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Soft panel (summary boxes, forms) */
-.panel { padding: clamp(20px, 2.2vw, 32px); border-radius: var(--radius); background: var(--paper-soft); border: 1px solid var(--line); }
+.panel { padding: clamp(13px, 1.43vw, 21px); border-radius: var(--radius); background: var(--paper-soft); border: 1px solid var(--line); }
 .panel h2, .panel h3 { margin-top: 0; }
 .h-sub {
   margin: 0 0 16px;
@@ -102,7 +102,7 @@
 .stepper--sm button { width: 34px; font-size: var(--fs-body); }
 
 /* Empty states (empty cart, no results, not found) */
-.empty { padding: clamp(40px, 6vw, 90px) 0; text-align: center; }
+.empty { padding: clamp(26px, 3.9vw, 58px) 0; text-align: center; }
 .empty p { margin: 10px auto 24px; max-width: 46ch; color: var(--muted); }
 
 /* Status pill (order status, payment status) */

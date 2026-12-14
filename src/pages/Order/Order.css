@@ -1,14 +1,14 @@
 /* =============================================================================
    Order view (confirmation, track, my orders)
    ============================================================================= */
-.oview { display: grid; gap: clamp(24px, 3vw, 40px); }
+.oview { display: grid; gap: clamp(16px, 1.95vw, 26px); }
 .oview__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .oview__label { margin: 0; font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--forest); }
 .oview__number { margin: 4px 0; font-family: var(--font-sans); font-weight: 700; font-size: var(--fs-h2); letter-spacing: 0.02em; }
 .oview__date { margin: 0; color: var(--muted); font-size: var(--fs-label); }
 .oview__pay { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
 .oview__pay p { margin: 0; flex: 1 1 280px; }
-.oview__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.oview__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(16px, 2.6vw, 36px); align-items: start; }
 .oview__side { display: grid; gap: 14px; }
 .oview__side p { margin: 0; line-height: 1.6; }
 .oview__side small { color: var(--muted); }
@@ -30,14 +30,14 @@
 .ohist li { display: grid; }
 
 /* Confirmation hero */
-.ohero { display: grid; justify-items: start; gap: 10px; margin-bottom: clamp(24px, 3vw, 44px); }
+.ohero { display: grid; justify-items: start; gap: 10px; margin-bottom: clamp(16px, 1.95vw, 29px); }
 .ohero__tick { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--forest); color: #fff; font-size: var(--fs-h2); }
 
 /* Track + my orders */
 .track__form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; max-width: 860px; }
 .track__recent { margin-top: 18px; font-size: var(--fs-label); color: var(--muted); }
 .track__recent a { margin-right: 10px; color: var(--forest); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.track__result { margin-top: clamp(32px, 4vw, 56px); }
+.track__result { margin-top: clamp(21px, 2.6vw, 36px); }
 
 .olist { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
 .olist a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 18px; align-items: center; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; transition: border-color 0.25s, background 0.25s; }

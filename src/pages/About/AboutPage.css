@@ -1,30 +1,162 @@
 /* =============================================================================
-   /about page shell (the sections reuse their home-page styles).
+   /about page: dense, static layout (no pinned scroll sections, no big gaps).
+   Spacing is deliberately tight: the client asked for as little empty white
+   space as possible. One vertical rhythm: --ab-gap between blocks.
    ============================================================================= */
-/* Header: no big bottom gap, the About section brings its own spacing. */
-.aboutpage__head { padding-top: clamp(28px, 4vw, 64px); }
-/* The page already has its H1, so the section's "03 About Prakritik"
-   eyebrow and top padding are not needed here. */
-.aboutpage .about__main .sec-label { display: none; }
-.aboutpage .about__main { padding-top: clamp(28px, 3vw, 48px); }
-.aboutpage__head .page-lede { margin-bottom: 0; }
+.aboutpage { --ab-gap: clamp(28px, 3vw, 48px); padding-bottom: var(--ab-gap); }
 
-/* Closing call to action */
-.aboutpage__cta {
+/* ---- shared bits ---- */
+.ab-eyebrow {
+  margin: 0 0 10px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--moss);
+}
+.ab-h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.ab-muted { margin: 0; color: var(--muted); font-size: var(--fs-label); }
+.ab-block { margin-top: var(--ab-gap); }
+.ab-block > .ab-h2 { margin-bottom: 16px; }
+.ab-block__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 16px; }
+
+/* ---- 1. Intro: text left, photo mosaic right ---- */
+.ab-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+  padding-top: clamp(16px, 2vw, 28px);
+}
+.ab-intro .crumbs { margin-bottom: 14px; }
+.ab-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.ab-title--soft { font-weight: 300; color: var(--forest); margin-bottom: 18px; }
+.ab-body { margin: 0 0 10px; max-width: 60ch; font-size: var(--fs-lede); line-height: 1.6; color: var(--muted); }
+.ab-body--strong { color: var(--ink); font-weight: 600; }
+.ab-intro__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+/* Mosaic: one tall photo left, two stacked right. Height follows the text. */
+.ab-mosaic {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  height: clamp(360px, 32vw, 500px);   /* fixed: photos must not stretch the row taller than the text */
+}
+.ab-mosaic img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); display: block; }
+.ab-mosaic__a { grid-row: 1 / 3; }
+
+/* ---- 2. Who we work with: 4 ruled cells ---- */
+.ab-partners {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.ab-partners li { display: grid; gap: 6px; padding: 18px 20px; background: var(--paper-soft); }
+.ab-partners li + li { border-left: 1px solid var(--line); }
+.ab-partners strong { font-size: var(--fs-h3); font-family: var(--font-display); font-weight: 700; line-height: 1.15; color: var(--forest); }
+.ab-partners span { font-size: var(--fs-label); color: var(--muted); line-height: 1.5; }
+
+/* ---- 3. What we do: 3 cards ---- */
+.ab-pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ab-pillar { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); }
+.ab-pillar__n { font-size: var(--fs-caption); font-weight: 700; color: var(--moss); letter-spacing: 0.08em; }
+.ab-pillar h3 { margin: 6px 0 6px; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 700; }
+.ab-pillar p { margin: 0; color: var(--muted); line-height: 1.55; }
+
+/* ---- 4. Crafts: bento grid (7 photos, no holes) ---- */
+.ab-crafts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: clamp(150px, 14vw, 230px);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ab-craft { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--sage); }
+.ab-craft img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease-out); }
+.ab-craft:hover img { transform: scale(1.04); }
+.ab-craft span {
+  position: absolute; left: 10px; bottom: 10px;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgb(255 255 255 / 0.92); color: var(--ink);
+  font-size: var(--fs-caption); font-weight: 700;
+}
+/* 4 columns x 3 rows = 12 cells, filled with no holes:
+     row 1: [0 0] 1 2
+     row 2: [0 0] 3 [4]
+     row 3:  5 [6 6][4]
+   0 = big (2x2), 4 = tall (1x2), 6 = wide (2x1), the rest 1x1. */
+.ab-craft--0 { grid-column: span 2; grid-row: span 2; }  /* big */
+.ab-craft--4 { grid-row: span 2; }                        /* tall */
+.ab-craft--6 { grid-column: span 2; }                     /* wide */
+
+/* ---- 5. Impact band ---- */
+.ab-impact {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  margin-block: clamp(40px, 5vw, 80px);
-  padding: clamp(24px, 3vw, 40px);
+  gap: 16px 32px;
+  margin-top: var(--ab-gap);
+  padding: clamp(22px, 2.6vw, 40px);
   border-radius: var(--radius);
-  background: var(--paper-soft);
-  border: 1px solid var(--line);
+  background: var(--forest);
+  color: #fff;
 }
-.aboutpage__cta .h-sub { margin: 0; }
-.aboutpage__cta-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.ab-impact > div:first-child { flex: 1 1 420px; }
+.ab-impact__title { margin: 0 0 8px; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.ab-impact p { margin: 0; max-width: 62ch; color: rgb(255 255 255 / 0.8); line-height: 1.55; }
+.ab-impact__btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.ab-impact__solid { background: #fff; color: var(--forest); }
+.ab-impact__solid:hover { background: var(--sage); }
+.ab-impact__line { border: 1.5px solid rgb(255 255 255 / 0.7); color: #fff; }
+.ab-impact__line:hover { background: #fff; color: var(--forest); }
+
+/* ---- Laptop / tablet ---- */
+@media (max-width: 1024px) {
+  .ab-partners { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-partners li + li { border-left: 0; }
+  .ab-partners li:nth-child(even) { border-left: 1px solid var(--line); }
+  .ab-partners li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 860px) {
+  .ab-intro { grid-template-columns: 1fr; }
+  .ab-mosaic { height: 64vw; max-height: 420px; }
+  .ab-pillars { grid-template-columns: 1fr; gap: 10px; }
+  .ab-crafts { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 40vw; }
+  /* 7 tiles in 2 columns: tile 0 is one full-width row, the other 6 pair up. */
+  .ab-craft--0 { grid-row: span 1; }
+  .ab-craft--4 { grid-row: span 1; }
+  .ab-craft--6 { grid-column: span 1; }
+}
+/* ---- Phone ---- */
 @media (max-width: 560px) {
-  .aboutpage__cta-btns { width: 100%; }
-  .aboutpage__cta-btns .sbtn { flex: 1; }
+  .ab-partners { grid-template-columns: 1fr; }
+  .ab-partners li:nth-child(even) { border-left: 0; }
+  .ab-partners li + li { border-top: 1px solid var(--line); }
+  .ab-partners li { padding: 14px 16px; }
+  .ab-pillar { padding: 16px; }
+  .ab-intro__btns .sbtn, .ab-impact__btns, .ab-impact__btns .sbtn { flex: 1; }
+  .ab-impact__btns { width: 100%; }
 }

@@ -64,10 +64,10 @@
 .shop__active { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
 .shop__active-clear { font-size: var(--fs-label); font-weight: 600; color: var(--maroon); text-decoration: underline; text-underline-offset: 3px; margin-left: 4px; }
 
-.shop__layout { margin-top: clamp(16px, 2vw, 28px); }
+.shop__layout { margin-top: clamp(10px, 1.3vw, 18px); }
 .shop__count { margin: 0 0 20px; font-size: var(--fs-label); color: var(--muted); }
 /* 4 equal columns on desktop now that the grid has the full width. */
-.shop__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(16px, 1.6vw, 28px); row-gap: clamp(32px, 3vw, 48px); }
+.shop__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(10px, 1.04vw, 18px); row-gap: clamp(21px, 1.95vw, 31px); }
 
 /* ---------- Filters (inside the panel) ---------- */
 .sfilters { display: flex; flex-direction: column; gap: 28px; }

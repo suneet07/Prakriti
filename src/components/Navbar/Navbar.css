@@ -33,7 +33,7 @@
 .nav__links {
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2.4vw, 36px);
+  gap: clamp(12px, 1.56vw, 23px);
 }
 
 .nav__item,

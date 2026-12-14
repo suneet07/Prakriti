@@ -2,11 +2,11 @@
    /checkout
    ============================================================================= */
 .checkout .page-title { margin-bottom: 14px; }
-.checkout__signin { margin: 0 0 clamp(24px, 3vw, 40px); color: var(--muted); }
+.checkout__signin { margin: 0 0 clamp(16px, 1.95vw, 26px); color: var(--muted); }
 .checkout__signin a { color: var(--forest); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
-.checkout__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
-.checkout__form { display: grid; gap: clamp(28px, 3vw, 44px); }
+.checkout__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(16px, 2.6vw, 42px); align-items: start; }
+.checkout__form { display: grid; gap: clamp(18px, 1.95vw, 29px); }
 .checkout__step .h-sub { display: flex; align-items: center; gap: 12px; }
 .checkout__step .h-sub span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--forest); color: #fff; font-size: var(--fs-body); }
 

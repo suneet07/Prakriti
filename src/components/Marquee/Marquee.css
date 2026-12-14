@@ -11,7 +11,7 @@
   /* slight tilt, like a ribbon laid across the page; scale hides the corners */
   transform: rotate(-1.6deg) scale(1.03);
   transform-origin: center;
-  padding-block: clamp(16px, 1.8vw, 28px);
+  padding-block: clamp(10px, 1.17vw, 18px);
 }
 
 .marquee__track {
@@ -31,7 +31,7 @@
 .marquee__list li {
   display: flex;
   align-items: center;
-  gap: clamp(20px, 2.2vw, 40px);
+  gap: clamp(13px, 1.43vw, 26px);
   padding-right: clamp(20px, 2.2vw, 40px);
   white-space: nowrap;
   font-family: var(--font-display);

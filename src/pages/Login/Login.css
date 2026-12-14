@@ -4,13 +4,13 @@
    20px photo corners, fully round buttons and inputs.
    ============================================================================= */
 .login {
-  padding-block: clamp(12px, 1.6vw, 24px) clamp(24px, 3vw, 48px);
+  padding-block: clamp(8px, 1.04vw, 16px) clamp(16px, 1.95vw, 31px);
 }
 
 .login__grid {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 72px);
+  gap: clamp(16px, 2.6vw, 47px);
   /* fill the screen under the navbar */
   min-height: calc(100dvh - var(--nav-h) - clamp(36px, 4.6vw, 72px));
 }
@@ -89,12 +89,12 @@
 
 .story__copy {
   position: relative;
-  padding: clamp(24px, 3.4vw, 56px);
+  padding: clamp(16px, 2.21vw, 36px);
   max-width: 640px;
 }
 
 .story__title {
-  margin: 0 0 clamp(18px, 2vw, 28px);
+  margin: 0 0 clamp(12px, 1.3vw, 18px);
   font-family: var(--font-display);
   font-weight: 700;
   font-stretch: 86%;
@@ -144,7 +144,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-block: clamp(8px, 2vw, 32px);
+  padding-block: clamp(5px, 1.3vw, 21px);
 }
 .login__inner {
   width: 100%;

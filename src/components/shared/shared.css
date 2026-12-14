@@ -6,7 +6,7 @@
 /* Section rhythm: compact vertical space (client prefers no big empty gaps). */
 .section {
   position: relative;
-  padding-block: clamp(44px, 5vw, 88px);
+  padding-block: clamp(29px, 3.25vw, 57px);
 }
 
 /* Big section headings: same face as the hero, a step smaller. */
@@ -36,7 +36,7 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 clamp(22px, 2.4vw, 36px);
+  margin: 0 0 clamp(14px, 1.56vw, 23px);
   font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: 0.08em;

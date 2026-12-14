@@ -4,7 +4,7 @@
 .about__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 6vw, 120px);
+  gap: clamp(21px, 3.9vw, 78px);
 }
 
 /* Title stays in view while the right column scrolls past. */
@@ -18,8 +18,8 @@
 .about__right {
   display: flex;
   flex-direction: column;
-  gap: clamp(36px, 4vw, 64px);
-  padding-top: clamp(0px, 4vw, 70px);
+  gap: clamp(23px, 2.6vw, 42px);
+  padding-top: clamp(0px, 2.6vw, 46px);
 }
 
 /* Large reading text that fills in on scroll. */
@@ -94,7 +94,7 @@
   display: flex;
   align-items: center;
   width: max-content;
-  gap: clamp(20px, 2.4vw, 44px);
+  gap: clamp(13px, 1.56vw, 29px);
   padding-inline: var(--gutter);
   will-change: transform;
 }
@@ -188,7 +188,7 @@
 }
 
 /* Narrow phones: plain horizontally scrollable strip with hidden scrollbar. */
-.hands--static .hands__stage { position: relative; height: auto; padding-block: clamp(44px, 6vw, 80px); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
+.hands--static .hands__stage { position: relative; height: auto; padding-block: clamp(29px, 3.9vw, 52px); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
 .hands--static .hands__stage::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .hands--static .hands__track > * { scroll-snap-align: start; scroll-margin-inline: var(--gutter); }
 

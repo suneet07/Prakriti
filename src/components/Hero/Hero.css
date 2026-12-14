@@ -7,8 +7,8 @@
    ============================================================================= */
 .hero {
   position: relative;
-  padding-top: clamp(20px, 3vw, 44px);
-  padding-bottom: clamp(28px, 3.4vw, 56px);
+  padding-top: clamp(13px, 1.95vw, 29px);
+  padding-bottom: clamp(18px, 2.21vw, 36px);
   overflow-x: clip; /* drifting headline lines never cause sideways scroll */
 }
 
@@ -74,15 +74,15 @@
 .hero__lower {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: clamp(24px, 3vw, 56px);
-  margin-top: clamp(28px, 3.2vw, 52px);
+  gap: clamp(16px, 1.95vw, 36px);
+  margin-top: clamp(18px, 2.08vw, 34px);
 }
 
 .hero__copy {
   display: flex;
   flex-direction: column;
   gap: 22px;
-  padding-top: clamp(8px, 2vw, 32px);
+  padding-top: clamp(5px, 1.3vw, 21px);
   max-width: 440px;
 }
 

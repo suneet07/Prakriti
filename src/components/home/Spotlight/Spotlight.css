@@ -4,7 +4,7 @@
    ============================================================================= */
 .spot {
   position: relative;
-  height: 170vh;              /* shorter scroll: the zoom is over quickly */
+  height: 130vh;              /* shorter scroll: the zoom is over quickly (less dead scrolling) */
 }
 
 .spot__stage {
@@ -79,7 +79,7 @@
   z-index: 4;
 }
 .spot__copy {
-  padding-bottom: clamp(26px, 3.4vw, 52px);
+  padding-bottom: clamp(17px, 2.21vw, 34px);
   padding-inline: calc(var(--gutter) + 3%);
   color: #fff;
 }
@@ -107,7 +107,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-top: clamp(18px, 2vw, 30px);
+  margin-top: clamp(12px, 1.3vw, 20px);
 }
 .spot__body {
   margin: 0;

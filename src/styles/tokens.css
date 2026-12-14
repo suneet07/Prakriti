@@ -60,7 +60,7 @@
 
   /* ---- Layout ---- */
   --container: 1680px;                        /* max content width: near full-bleed on laptops */
-  --gutter: clamp(18px, 3.6vw, 64px);         /* side padding, fluid */
+  --gutter: clamp(16px, 2.6vw, 44px);         /* side padding, fluid (tightened: client wants less empty space) */
   --nav-h: 76px;                              /* navbar height */
   --radius: 20px;                             /* soft corners on tiles */
 

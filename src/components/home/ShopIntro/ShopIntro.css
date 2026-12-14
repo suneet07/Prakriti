@@ -1,12 +1,12 @@
 /* =============================================================================
    ShopIntro: statement + category index with a cursor-following preview.
    ============================================================================= */
-.shop { padding-bottom: clamp(32px, 3.5vw, 60px); }
+.shop { padding-bottom: clamp(21px, 2.27vw, 39px); }
 
 /* ---------------- Opener ---------------- */
 .shop__intro {
   position: relative;
-  padding-bottom: clamp(36px, 4vw, 72px);
+  padding-bottom: clamp(23px, 2.6vw, 47px);
 }
 .shop__statement {
   max-width: 15ch;           /* keeps the line breaks editorial */
@@ -68,8 +68,8 @@
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr) minmax(0, 0.55fr);
   align-items: center;
-  gap: clamp(12px, 2vw, 32px);
-  padding-block: clamp(18px, 2vw, 30px);
+  gap: clamp(8px, 1.3vw, 21px);
+  padding-block: clamp(12px, 1.3vw, 20px);
 }
 
 .cat-row__n {
@@ -134,7 +134,7 @@
 
 @media (max-width: 640px) {
   .shop__statement { max-width: none; }
-  .shop__intro { padding-bottom: 175px; }
+  .shop__intro { padding-bottom: 175px; }   /* room for the 3 floating photos */
   .shop-float--a { top: auto; bottom: 0; right: auto; left: 0; width: 110px; }
   .shop-float--b { top: auto; bottom: 10px; right: 34%; width: 92px; }
   .shop-float--c { bottom: 0; width: 100px; }
