@@ -26,6 +26,7 @@ import { POSTS } from '../../data/journal.js';
 import { useCatalog } from '../../context/CatalogContext.jsx'; // live, admin-managed catalogue
 import { api } from '../../lib/api.js';
 import { useSeo } from '../../hooks/useSeo.js';
+import { rupees } from '../../lib/pricing.js';
 import './Journal.css';
 
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
@@ -37,6 +38,9 @@ function Rich({ text }) {
     part.startsWith('**') ? <b key={i}>{part.slice(2, -2)}</b> : <Fragment key={i}>{part}</Fragment>
   );
 }
+
+/* Heading text -> id for in-page links: "The three-layer formula" -> "the-three-layer-formula" */
+const slugify = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
 /* "personalised-gifting" -> "Personalised Gifting" (already-pretty names pass through) */
 const prettyCat = (c) => (c ? String(c).replace(/[-_]+/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()) : '');
@@ -171,7 +175,7 @@ export function JournalPost() {
   const staticPost = POSTS.find((p) => p.slug === slug);
   const [apiData, setApiData] = useState(null);
   const [checked, setChecked] = useState(false);
-  const { bySlug } = useCatalog();
+  const { bySlug, featured } = useCatalog();
   const [copied, setCopied] = useState(false);
   // Reading progress (0 -> 1 over the whole page), smoothed.
   const { scrollYProgress } = useScroll();
@@ -206,10 +210,32 @@ export function JournalPost() {
   } : null), [post]);
   useSeo({ title: post?.title, description: post?.excerpt, seo: post?.seo, image: post?.img, path: `/journal/${slug}`, schema: articleSchema });
 
+
+  // Sub-headings get ids so the "In this story" list can jump to them.
+  // API posts: add ids inside the HTML; static posts: ids come from slugify(b.h).
+  const { html, toc } = useMemo(() => {
+    if (!post) return { html: '', toc: [] };
+    if (post.fromApi && post.content) {
+      if (typeof DOMParser === 'undefined') return { html: post.content, toc: [] };
+      const doc = new DOMParser().parseFromString(`<div>${post.content}</div>`, 'text/html');
+      const list = [];
+      doc.querySelectorAll('h2').forEach((h) => {
+        const id = h.id || slugify(h.textContent);
+        h.id = id;
+        list.push({ id, text: h.textContent.trim().replace(/^\d+[.)]\s*/, '') });   // the list adds its own numbers
+      });
+      return { html: doc.body.firstElementChild.innerHTML, toc: list };
+    }
+    return { html: '', toc: (post.body || []).filter((b) => b.h).map((b) => ({ id: slugify(b.h), text: b.h.replace(/^\d+[.)]\s*/, '') })) };
+  }, [post]);
+
   if (!post && checked) return <NotFound />;
   if (!post) return <main className="page container"><p className="page-lede">Loading…</p></main>;
 
-  const gifts = (staticPost?.products || []).map((s) => bySlug.get(s)).filter(Boolean);
+  // Gifts for the sidebar / bottom grid: the story's own picks, else featured products.
+  // (plain values, not hooks: this runs after the early returns above)
+  const ownGifts = (staticPost?.products || []).map((s) => bySlug.get(s)).filter(Boolean);
+  const gifts = ownGifts.length ? ownGifts : (featured || []).slice(0, 4);
   const others = apiData?.related?.length ? apiData.related : SORTED.filter((p) => p.slug !== post.slug).slice(0, 2);
 
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
@@ -217,76 +243,108 @@ export function JournalPost() {
     navigator.clipboard?.writeText(shareUrl).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }).catch(() => {});
   };
 
+  // Share buttons (used in the header; WhatsApp + copy link)
+  const share = (
+    <div className="jpost__share" aria-label="Share this story">
+      <span>Share</span>
+      <a href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${shareUrl}`)}`} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.4 8.4 0 0 0-7.2 12.8L3.7 20.5l4.3-1.1A8.4 8.4 0 1 0 12 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.4.5c-.1.1-.1.3 0 .5.5.9 1.3 1.7 2.3 2.2.2.1.4.1.5 0l.5-.5c.2-.2.4-.2.6-.1l1.4.7c.2.1.3.3.3.5 0 .9-.7 1.6-1.6 1.6-3.1-.2-6-3.1-6.2-6.2 0-.5.2-.9.4-1.3Z" fill="currentColor" /></svg>
+      </a>
+      <button type="button" onClick={copyLink} aria-label="Copy link">
+        {copied ? (
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+        )}
+      </button>
+      {copied && <em className="jpost__copied" role="status">Link copied</em>}
+    </div>
+  );
+
   return (
     <>
       {/* Thin reading-progress bar under the navbar */}
       {!reduce && <motion.div className="jpost__progress" style={{ scaleX: progress }} aria-hidden="true" />}
 
-      <main className="page container jpost">
+      {/* Layout (client: "so much white space on right and left"): uses the full
+          page width. Top: title block left + wide photo right. Body: contents
+          list left | story | gift picks + help box right (both sticky). */}
+      <main className="container jpost">
         <ol className="crumbs jpost__crumbs"><li><Link to="/">Home</Link></li><li><Link to="/journal">Journal</Link></li><li>{post.title}</li></ol>
 
-        {/* Centred header: category, title, meta, intro */}
-        <header className="jpost__head">
-          <span className="jpost__cat">{post.category}</span>
-          <h1 className="page-title">{post.title}</h1>
-          <p className="jpost__meta">
-            {[fmt(post.date), post.readMinutes ? `${post.readMinutes} min read` : '', post.author].filter(Boolean).join('  ·  ')}
-          </p>
-          {post.excerpt && <p className="jpost__lede">{post.excerpt}</p>}
+        <header className="jpost__top">
+          <div className="jpost__head">
+            <span className="jpost__cat">{post.category}</span>
+            <h1 className="jpost__title">{post.title}</h1>
+            <p className="jpost__meta">
+              {[fmt(post.date), post.readMinutes ? `${post.readMinutes} min read` : '', post.author].filter(Boolean).join('  ·  ')}
+            </p>
+            {post.excerpt && <p className="jpost__lede">{post.excerpt}</p>}
+            {share}
+          </div>
+          {post.img && (
+            <motion.div
+              className="jpost__hero"
+              initial={reduce ? false : { clipPath: 'inset(6% 6% 6% 6% round 24px)' }}
+              animate={{ clipPath: 'inset(0% 0% 0% 0% round 24px)' }}
+              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <img src={post.img} alt={post.imageAlt || ''} />
+            </motion.div>
+          )}
         </header>
 
-        {post.img && (
-          <motion.div
-            className="jpost__hero"
-            initial={reduce ? false : { clipPath: 'inset(8% 8% 8% 8% round 24px)' }}
-            animate={{ clipPath: 'inset(0% 0% 0% 0% round 24px)' }}
-            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <img src={post.img} alt={post.imageAlt || ''} />
-          </motion.div>
-        )}
-
         <div className="jpost__layout">
-          {/* Share rail: sticky on desktop, a row above the text on phones */}
-          <aside className="jpost__share" aria-label="Share this story">
-            <span>Share</span>
-            <a href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${shareUrl}`)}`} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.4 8.4 0 0 0-7.2 12.8L3.7 20.5l4.3-1.1A8.4 8.4 0 1 0 12 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.4.5c-.1.1-.1.3 0 .5.5.9 1.3 1.7 2.3 2.2.2.1.4.1.5 0l.5-.5c.2-.2.4-.2.6-.1l1.4.7c.2.1.3.3.3.5 0 .9-.7 1.6-1.6 1.6-3.1-.2-6-3.1-6.2-6.2 0-.5.2-.9.4-1.3Z" fill="currentColor" /></svg>
-            </a>
-            <button type="button" onClick={copyLink} aria-label="Copy link">
-              {copied ? (
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              ) : (
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-              )}
-            </button>
-            {copied && <em className="jpost__copied" role="status">Link copied</em>}
-          </aside>
+          {/* Left: "In this story" contents (sticky). Hidden when the story has no sub-headings. */}
+          <nav className="jpost__toc" aria-label="In this story">
+            {toc.length > 0 && (
+              <>
+                <p className="jpost__side-title">In this story</p>
+                <ol>{toc.map((t) => <li key={t.id}><a href={`#${t.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(t.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{t.text}</a></li>)}</ol>
+              </>
+            )}
+            <Link className="jpost__back" to="/journal">← All stories</Link>
+          </nav>
 
           <article className="prose jpost__body">
-            {post.fromApi && post.content ? (
-              <div dangerouslySetInnerHTML={{ __html: post.content }} />
+            {html ? (
+              <div dangerouslySetInnerHTML={{ __html: html }} />
             ) : (
               (post.body || []).map((b, i) => {
-                if (b.h) return <h2 key={i}>{b.h}</h2>;
+                if (b.h) return <h2 key={i} id={slugify(b.h)}>{b.h}</h2>;
                 if (b.quote) return <blockquote key={i}>{b.quote}</blockquote>;
                 if (b.list) return <ul key={i}>{b.list.map((t) => <li key={t}><Rich text={t} /></li>)}</ul>;
                 return <p key={i}><Rich text={b.p} /></p>;
               })
             )}
             {post.tags?.length > 0 && <p className="jpost__tags">{post.tags.map((t) => <span key={t} className="pill">{t}</span>)}</p>}
+          </article>
 
-            {/* Closing note with the two most useful next steps */}
+          {/* Right: gift picks as compact rows + help box (sticky) */}
+          <aside className="jpost__aside" aria-label="Gifts from this story">
+            {gifts.length > 0 && (
+              <div className="jpost__picks">
+                <p className="jpost__side-title">Gifts from this story</p>
+                {gifts.map((g) => (
+                  <Link key={g.slug} to={`/product/${g.slug}`} className="jpick">
+                    <img src={g.img} alt="" loading="lazy" />
+                    <span className="jpick__name">{g.name}</span>
+                    <span className="jpick__price">{rupees(g.price)}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
             <div className="jpost__end">
               <p>Looking for a gift like this, or a custom hamper for an event?</p>
               <div>
                 <Link className="sbtn sbtn--solid" to="/shop">Shop gifts</Link>
-                <Link className="sbtn sbtn--line" to="/corporate-orders">Ask for a custom hamper</Link>
+                <Link className="sbtn sbtn--line" to="/corporate-orders">Custom hamper</Link>
               </div>
             </div>
-          </article>
+          </aside>
         </div>
 
+        {/* Phones / tablets: the sidebar picks are hidden, so show full product cards here */}
         {gifts.length > 0 && (
           <section className="jpost__gifts">
             <h2 className="h-sub">Gifts from this story</h2>
@@ -299,7 +357,7 @@ export function JournalPost() {
         {others.length > 0 && (
           <section className="jpost__more">
             <h2 className="h-sub">Keep reading</h2>
-            {/* Compact rows (same as the list page), two side by side */}
+            {/* Compact rows (same as the list page) */}
             <div className="jpost__more-grid">
               {others.map((p) => (
                 <article key={p.slug} className="jl-row">

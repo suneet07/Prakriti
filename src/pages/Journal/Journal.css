@@ -64,7 +64,8 @@
 /* Story meta (category · date) always on one line */
 .jl-row .jl-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------- Post page ---------- */
+/* ---------- Post page (full width: no empty side margins) ---------- */
+.jpost { padding-block: clamp(14px, 1.6vw, 24px) clamp(28px, 3vw, 44px); }
 .jpost__progress {
   position: fixed;
   left: 0;
@@ -75,38 +76,51 @@
   background: var(--forest);
   transform-origin: 0 50%;
 }
+.jpost__crumbs { margin-bottom: 12px; }
 .jpost__crumbs li:last-child { max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Centred header */
-.jpost__head { max-width: 860px; margin: clamp(8px, 1.3vw, 18px) auto clamp(18px, 2.21vw, 31px); text-align: center; }
+/* Top: title block left, wide photo right */
+.jpost__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(18px, 2.4vw, 40px); align-items: center; }
 .jpost__cat { display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px; border-radius: 999px; background: var(--sage); color: var(--forest-deep); font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.04em; }
-.jpost__head .page-title { margin: 18px 0 0; font-size: var(--fs-h1); }
-.jpost__meta { margin: 18px 0 0; font-size: var(--fs-label); color: var(--muted); white-space: pre-wrap; }
-.jpost__lede { margin: 18px auto 0; max-width: 60ch; font-size: var(--fs-lede); line-height: 1.6; color: var(--ink); }
-
-/* Wide photo */
-.jpost__hero { max-width: 1180px; margin-inline: auto; aspect-ratio: 16 / 7; overflow: hidden; border-radius: 24px; background: var(--paper-soft); }
+.jpost__title { margin: 14px 0 0; font-family: var(--font-display); font-size: var(--fs-h1); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
+.jpost__meta { margin: 12px 0 0; font-size: var(--fs-label); color: var(--muted); white-space: pre-wrap; }
+.jpost__lede { margin: 12px 0 0; max-width: 56ch; font-size: var(--fs-lede); line-height: 1.6; color: var(--ink); }
+.jpost__hero { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 24px; background: var(--paper-soft); }
 .jpost__hero img { width: 100%; height: 100%; object-fit: cover; }
 
-/* Share rail + reading column */
+/* Share buttons (row under the intro) */
+.jpost__share { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.jpost__share > span { font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.jpost__share a, .jpost__share button { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); color: var(--forest); transition: background 0.25s, border-color 0.25s; }
+.jpost__share a:hover, .jpost__share button:hover { background: var(--paper-soft); border-color: var(--moss); }
+.jpost__share svg { width: 19px; height: 19px; }
+.jpost__copied { font-style: normal; font-size: var(--fs-caption); color: var(--forest); }
+
+/* Body: contents | story | gift picks. The side columns take the spare width. */
 .jpost__layout {
   display: grid;
-  grid-template-columns: 64px minmax(0, 700px) 64px;  /* rail | text | balance */
-  justify-content: center;
-  gap: clamp(10px, 1.95vw, 31px);
-  margin-top: clamp(21px, 2.93vw, 42px);
+  /* side columns have fixed sensible widths; the story takes all the rest */
+  grid-template-columns: clamp(200px, 14vw, 300px) minmax(0, 1fr) clamp(280px, 20vw, 420px);
+  gap: clamp(20px, 2.4vw, 44px);
+  margin-top: clamp(22px, 2.4vw, 36px);
+  align-items: start;
 }
-.jpost__share { position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.jpost__share > span { font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.jpost__share a, .jpost__share button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); color: var(--forest); transition: background 0.25s, border-color 0.25s; }
-.jpost__share a:hover, .jpost__share button:hover { background: var(--paper-soft); border-color: var(--moss); }
-.jpost__share svg { width: 20px; height: 20px; }
-.jpost__copied { font-style: normal; font-size: var(--fs-caption); color: var(--forest); text-align: center; }
+.jpost__side-title { margin: 0 0 10px; font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--moss); }
 
-/* Reading text */
-.jpost__body { max-width: 700px; margin: 0; font-size: var(--fs-lede); line-height: 1.75; }
+/* Left: contents list */
+.jpost__toc { position: sticky; top: calc(var(--nav-h) + 20px); padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-soft); }
+.jpost__toc ol { margin: 0 0 14px; padding: 0; list-style: none; counter-reset: toc; display: grid; gap: 2px; }
+.jpost__toc li { counter-increment: toc; }
+.jpost__toc ol a { display: grid; grid-template-columns: 24px 1fr; padding: 7px 6px; border-radius: 10px; font-size: var(--fs-label); line-height: 1.4; color: var(--ink); }
+.jpost__toc ol a::before { content: counter(toc, decimal-leading-zero); font-size: var(--fs-caption); font-weight: 700; color: var(--moss); padding-top: 1px; }
+.jpost__toc ol a:hover { background: #fff; color: var(--forest); }
+.jpost__back { font-size: var(--fs-label); font-weight: 700; color: var(--forest); }
+
+/* Middle: reading text */
+.jpost__body { max-width: none; margin: 0; font-size: clamp(16px, 0.95vw, 21px); line-height: 1.75; }   /* text grows on big screens so the wide column still reads well */
+.jpost__body h2 { scroll-margin-top: calc(var(--nav-h) + 20px); }
 .jpost__body > p:first-child::first-letter,
-.jpost__body > div:not(.jpost__end) > p:first-child::first-letter {   /* not the closing call-out box */   /* drop cap */
+.jpost__body > div > p:first-child::first-letter {   /* drop cap */
   float: left;
   margin: 0.06em 0.12em 0 0;
   font-family: var(--font-display);
@@ -121,38 +135,54 @@
 .jpost__body li::before { content: ''; position: absolute; left: 0.2em; top: 0.7em; width: 8px; height: 8px; border-radius: 50%; background: var(--moss); }
 .jpost__body b, .jpost__body strong { color: var(--forest-deep); }
 .jpost__body blockquote { padding: 1em 1.4em; border-left: 0; border-radius: 16px; background: var(--paper-soft); font-size: var(--fs-h3); }
+.jpost__body img { max-width: 100%; height: auto; border-radius: 16px; }
 .jpost__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
-/* Closing call-out */
-.jpost__end { margin-top: 26px; padding: 24px; border-radius: var(--radius); background: var(--paper-soft); border: 1px solid var(--line); }
-.jpost__end p { margin: 0 0 16px; font-weight: 600; }
-.jpost__end div { display: flex; flex-wrap: wrap; gap: 10px; }
-/* .prose a (underlined forest text) was hiding the button labels */
-.jpost__end .sbtn { text-decoration: none; }
-.jpost__end .sbtn--solid { color: #fff; }
-.jpost__end .sbtn--line { color: var(--ink); }
-.jpost__end .sbtn--line:hover { color: #fff; }
+/* Right: gift picks + help box */
+.jpost__aside { position: sticky; top: calc(var(--nav-h) + 20px); display: grid; gap: 14px; }
+.jpost__picks { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); }
+.jpick { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 6px; border-radius: 14px; transition: background 0.2s; }
+.jpick:hover { background: var(--paper-soft); }
+.jpick img { grid-row: 1 / 3; width: 64px; height: 64px; object-fit: cover; border-radius: 12px; }
+.jpick__name { align-self: end; font-size: var(--fs-label); font-weight: 600; line-height: 1.3; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.jpick__price { align-self: start; font-size: var(--fs-label); font-weight: 700; color: var(--forest); }
 
-.jpost__gifts, .jpost__more { margin-top: clamp(31px, 3.25vw, 52px); padding-top: clamp(18px, 1.95vw, 29px); border-top: 1px solid var(--line); }
+/* Help box */
+.jpost__end { padding: 18px; border-radius: var(--radius); background: var(--paper-soft); border: 1px solid var(--line); }
+.jpost__end p { margin: 0 0 12px; font-weight: 600; }
+.jpost__end div { display: flex; flex-wrap: wrap; gap: 8px; }
+.jpost__end .sbtn { flex: 1 1 auto; }
+
+/* Full product cards: only when the sidebar is not shown (phones / tablets) */
+.jpost__gifts { display: none; }
+.jpost__gifts, .jpost__more { margin-top: clamp(26px, 3vw, 44px); padding-top: clamp(16px, 1.8vw, 26px); border-top: 1px solid var(--line); }
 .jpost__gifts-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .jpost__gifts .h-sub, .jpost__more .h-sub { margin: 0 0 12px; }
 .jpost__more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 
+/* Below 1180px: drop the contents column (story + sidebar only) */
+@media (max-width: 1180px) {
+  .jpost__layout { grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); }
+  .jpost__toc { display: none; }
+}
+/* Below 900px: one column; sidebar picks become full product cards below */
+@media (max-width: 900px) {
+  .jpost__top { grid-template-columns: minmax(0, 1fr); }
+  .jpost__hero { order: -1; aspect-ratio: 16 / 10; }
+  .jpost__layout { grid-template-columns: minmax(0, 1fr); }
+  .jpost__aside { position: static; }
+  .jpost__picks { display: none; }
+  .jpost__gifts { display: block; }
+}
 @media (max-width: 1180px) {
   .jl__gifts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .jpost__gifts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 960px) {
-  .jpost__layout { grid-template-columns: minmax(0, 1fr); }
-  /* Share buttons become a small row above the text */
-  .jpost__share { position: static; flex-direction: row; justify-content: flex-start; }
 }
 @media (max-width: 860px) {
   .jpost__more-grid { grid-template-columns: minmax(0, 1fr); }
   .jl__gifts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
   .jpost__hero { aspect-ratio: 4 / 3; }
   .jpost__gifts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
-  .jpost__head { text-align: left; }
 }
 @media (max-width: 560px) {
   .jpost__end .sbtn { flex: 1 1 100%; }
